@@ -1,0 +1,3 @@
+source=Cuong007/viewchart@basic-chart-v3-log-tab
+source_commit=4c83dfcb0b50dfa7859e523513ddea4e3170ee02
+features=manual-chart-backfill,float-lifecycle-diagnostics,android-exit-reasons,deduplicated-monitor-starts
