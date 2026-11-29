@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=4c83dfcb0b50dfa7859e523513ddea4e3170ee02
-features=manual-chart-backfill,float-lifecycle-diagnostics,android-exit-reasons,deduplicated-monitor-starts
+source_commit=e50184993845cf389bf145e8e4c6131304fda071
+features=manual-chart-backfill,float-lifecycle-diagnostics,android-exit-reasons,webview-reparent-hook,deduplicated-monitor-start-and-stop
