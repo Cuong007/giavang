@@ -319,3 +319,4 @@ jobs:
 # Rebuild LOG branch after isolating VN30F1M DNSE notification status from iTick Rank data status; make monitor shutdown idempotent.
 
 # Rebuild after adding iTick region=BA fallback for crypto and exponential HTTP 429 backoff; DNSE scanning remains independent.
+# Build V3: enforce shared 3 REST calls/minute, one OHLC page per symbol per scan, persistent quota and richer Rank OB diagnostics (source 8986a0e).
