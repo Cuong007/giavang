@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=2b24c23423cb2ae6a2a02852c5e634179c1847c8
-features=transactional-float-webview-handoff,overlay-before-webview-transfer,restore-main-on-float-failure,incremental-itick-gap-cursor,max-500-candles-per-rest,3-rest-calls-per-minute
+source_commit=50ea567eac8b9aebd83143ce50c429eefd9ddb85
+features=fix-float-ui-thread-violation,transactional-float-webview-handoff,overlay-before-webview-transfer,restore-main-on-float-failure,incremental-itick-gap-cursor,max-500-candles-per-rest,3-rest-calls-per-minute
