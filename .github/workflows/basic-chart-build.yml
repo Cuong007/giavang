@@ -317,3 +317,5 @@ jobs:
 # Build77-only scope: status price decoupling and manual candle refresh.
 
 # Rebuild LOG branch after isolating VN30F1M DNSE notification status from iTick Rank data status; make monitor shutdown idempotent.
+
+# Rebuild after adding iTick region=BA fallback for crypto and exponential HTTP 429 backoff; DNSE scanning remains independent.
