@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=5ae7b2c04f15034ffcb4e634c20ebd60e635290b
-features=fix-float-webview-reparenting,explicit-float-launch-only,timestamp-based-itick-incremental-sync,max-500-candles-per-rest,3-rest-calls-per-minute,java-type-fix
+source_commit=2b24c23423cb2ae6a2a02852c5e634179c1847c8
+features=transactional-float-webview-handoff,overlay-before-webview-transfer,restore-main-on-float-failure,incremental-itick-gap-cursor,max-500-candles-per-rest,3-rest-calls-per-minute
