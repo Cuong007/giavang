@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=fd77582760cf919254a46e75d4fba6aeb7d818a1
-features=manual-chart-backfill,float-lifecycle-diagnostics,android-exit-reasons,webview-reparent-hook,deduplicated-monitor-start-and-stop,main-screen-open-float-button
+source_commit=7f1ace0029115fad8320abefeb7db2c44ff1aa55
+features=main-screen-open-float-button,persistent-itick-ohlc-cache,incremental-history-refresh,restore-history-after-process-restart
