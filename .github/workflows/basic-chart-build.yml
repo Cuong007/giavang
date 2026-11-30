@@ -188,8 +188,8 @@ jobs:
             source = source.replace(titleAnchor, titleAnchor + "\n        this.__axisLabelPriority = /^(?:Bid|Ask|VWAP)$/i.test((options.title || '').trim());");
             // Build130 disables built-in alignLabels because its midpoint split can push REAL labels to pane edges.
             // Keep alignLabels=false, but still run our custom global collision solver.
-            const alignGuard = /if\\s*\\(!options\\.alignLabels\\)\\s*\\{\\s*return;\\s*\\}/;
-            const simpleAlignGuard = /if\\s*\\(!options\\.alignLabels\\)\\s*return;/;
+            const alignGuard = /if\s*\(!options\.alignLabels\)\s*\{\s*return;\s*\}/;
+            const simpleAlignGuard = /if\s*\(!options\.alignLabels\)\s*return;/;
             if (alignGuard.test(source)) {
               source = source.replace(alignGuard, '');
             } else if (simpleAlignGuard.test(source)) {
