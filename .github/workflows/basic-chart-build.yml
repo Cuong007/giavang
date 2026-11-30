@@ -253,16 +253,15 @@ jobs:
             
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
-            if (!next.includes('__axisLabelPriority')) throw new Error('REAL label marker injection missing in ' + name);
+            if (!next.includes('[AXIS_COLLISION_ALL]')) throw new Error('Unified axis collision diagnostic missing in ' + name);
 
-            // ChartPanel retains Build130 alignLabels=false, so this guarded solver is not used to reposition REAL labels;
-            // is invoked by Lightweight Charts. Do not strip internal guards. 
+            // Keep Build130 alignLabels=false; the unified solver above intentionally runs in place of the stock aligner. 
             fs.writeFileSync(file, next);
             patched++;
           }
           if (patched < 1) throw new Error('No Lightweight Charts bundles were patched.');
           
-          console.log('Verified REAL title marker and anchor-only overlap solver; patched bundles=' + patched);
+          console.log('Verified unified all-label collision solver; patched bundles=' + patched);
           NODE
           """
           for step in steps:
