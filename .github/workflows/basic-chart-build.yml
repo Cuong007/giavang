@@ -271,7 +271,22 @@ jobs:
               max_attempts = 3 if "Android APK" in name else 1
               for attempt in range(1, max_attempts + 1):
                   try:
-                      subprocess.run("set -euo pipefail\n" + command, shell=True, executable="/bin/bash",
+                      shell_command = "set -euo pipefail\n" + command
+                      syntax = subprocess.run(["bash", "-n"], input=shell_command, text=True,
+                                              capture_output=True)
+                      if syntax.returncode:
+                          print("BASH_SYNTAX_PREFLIGHT_FAILED:")
+                          print(syntax.stderr, flush=True)
+                          import re
+                          match = re.search(r"line (\\d+)", syntax.stderr)
+                          if match:
+                              bad = int(match.group(1))
+                              numbered = shell_command.splitlines()
+                              lo, hi = max(1, bad - 5), min(len(numbered), bad + 5)
+                              for index in range(lo, hi + 1):
+                                  print(f"{index:04d}: {numbered[index - 1]}", flush=True)
+                          raise RuntimeError("Refusing to execute malformed build recipe")
+                      subprocess.run(shell_command, shell=True, executable="/bin/bash",
                                      cwd="/tmp/basic-chart-source", env=env, check=True)
                       break
                   except subprocess.CalledProcessError:
