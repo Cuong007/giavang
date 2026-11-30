@@ -207,7 +207,7 @@ jobs:
               let target = y;
               if (previous) {
                 const required = previous.y + direction * (previous.h + h);
-                if ((direction === -1 && target < required) || (direction === 1 && target > required)) {
+                if ((direction === -1 && target > required) || (direction === 1 && target < required)) {
                   target = required;
                 }
               }
