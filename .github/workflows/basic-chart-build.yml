@@ -204,31 +204,46 @@ jobs:
           const pinned = views.map((view) => view.__axisLabelPriority === true);
           const half = (view) => Math.max(1, Math.floor(view._internal_height(rendererOptions) / 2));
           const height = this._private__size.height;
-          // Global coordinate collision pass: no chart midpoint split.
-          // REAL labels remain at their real price coordinates; only other labels move.
+          const target = original.slice();
+          // Global collision solver for every right-axis label (REAL Bid/Ask are anchors).
+          // Horizontal drawings, VWAP/series values, and other labels all participate.
+          // Work in one coordinate space: never split the pane at its 50% midpoint.
+          const gapFor = (i, j) => half(views[i]) + half(views[j]) + 2;
           for (let i = 0; i < views.length; i++) {
-            if (pinned[i]) { views[i]._internal_setFixedCoordinate(original[i]); continue; }
-            const view = views[i];
-            const h = half(view);
-            let target = original[i];
-            for (let pass = 0; pass < pinned.length + 1; pass++) {
-              let changed = false;
-              for (let j = 0; j < views.length; j++) {
-                if (!pinned[j]) continue;
-                const anchorY = original[j];
-                const gap = h + half(views[j]);
-                if (Math.abs(target - anchorY) >= gap) continue;
-                let direction = target < anchorY ? -1 : target > anchorY ? 1 : 0;
-                const above = anchorY - gap;
-                const below = anchorY + gap;
-                if (direction === 0) direction = above >= h ? -1 : below <= height - h ? 1 : 0;
-                if (direction < 0) target = Math.min(target, above);
-                else if (direction > 0) target = Math.max(target, below);
-                changed = true;
+            if (pinned[i]) target[i] = original[i];
+            else target[i] = Math.max(half(views[i]), Math.min(height - half(views[i]), original[i]));
+          }
+          for (let pass = 0; pass < views.length * 4 + 8; pass++) {
+            let changed = false;
+            const order = views.map((_, i) => i).sort((a, b) => target[a] - target[b] || original[a] - original[b]);
+            for (let k = 0; k < order.length - 1; k++) {
+              const upper = order[k], lower = order[k + 1];
+              const gap = gapFor(upper, lower);
+              if (target[lower] - target[upper] >= gap) continue;
+              const deficit = gap - (target[lower] - target[upper]);
+              if (pinned[upper] && pinned[lower]) continue;
+              if (pinned[upper]) {
+                target[lower] += deficit;
+              } else if (pinned[lower]) {
+                target[upper] -= deficit;
+              } else {
+                // Prefer moving the lower label down, then move upper up if near the bottom.
+                const bottomRoom = height - half(views[lower]) - target[lower];
+                const moveDown = Math.min(deficit, Math.max(0, bottomRoom));
+                target[lower] += moveDown;
+                target[upper] -= deficit - moveDown;
               }
-              if (!changed) break;
+              changed = true;
             }
-            view._internal_setFixedCoordinate(Math.max(h, Math.min(height - h, target)));
+            for (let i = 0; i < views.length; i++) {
+              if (pinned[i]) { target[i] = original[i]; continue; }
+              const h = half(views[i]);
+              target[i] = Math.max(h, Math.min(height - h, target[i]));
+            }
+            if (!changed) break;
+          }
+          for (let i = 0; i < views.length; i++) {
+            views[i]._internal_setFixedCoordinate(pinned[i] ? original[i] : target[i]);
           }`;
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
