@@ -188,41 +188,56 @@ jobs:
             source = source.replace(titleAnchor, titleAnchor + "\n        this.__axisLabelPriority = /^(?:Bid|Ask|VWAP)$/i.test((options.title || '').trim());");
 
             const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
-            const replacement = `views.sort((left, right) => left._internal_coordinate() - right._internal_coordinate());
-          const half = (view) => Math.max(1, Math.floor(view._internal_height(rendererOptions) / 2));
+            const replacement = `const center = this._private__size.height / 2;
           const original = views.map((view) => view._internal_coordinate());
           const pinned = views.map((view) => view.__axisLabelPriority === true);
-          if (!pinned.some(Boolean)) return; // fail-safe: never move REAL labels when their markers are missing
-          for (let i = 0; i < views.length; i++) views[i]._internal_setFixedCoordinate(original[i]);
-          let segmentStart = 0;
-          let previousAnchor = -1;
-          while (segmentStart < views.length) {
-            let nextAnchor = segmentStart;
-            while (nextAnchor < views.length && !pinned[nextAnchor]) nextAnchor++;
-            const segmentEnd = nextAnchor;
-            const lower = previousAnchor >= 0 ? original[previousAnchor] + half(views[previousAnchor]) : 0;
-            const upper = nextAnchor < views.length ? original[nextAnchor] - half(views[nextAnchor]) : this._private__size.height;
-            for (let i = segmentStart; i < segmentEnd; i++) {
-              const h = half(views[i]);
-              views[i]._internal_setFixedCoordinate(Math.max(lower + h, Math.min(upper - h, original[i])));
-            }
-            for (let i = segmentStart; i < segmentEnd; i++) {
-              const previous = i > segmentStart ? views[i - 1] : (previousAnchor >= 0 ? views[previousAnchor] : null);
+          const half = (view) => Math.max(1, Math.floor(view._internal_height(rendererOptions) / 2));
+          const top = views.map((view, index) => ({ view, index, y: original[index] })).filter((item) => item.y <= center).sort((a, b) => b.y - a.y);
+          const bottom = views.map((view, index) => ({ view, index, y: original[index] })).filter((item) => item.y > center).sort((a, b) => a.y - b.y);
+          const solveSide = (items, direction) => {
+            let previous = null;
+            for (const item of items) {
+              const { view, index, y } = item;
+              if (pinned[index]) {
+                view._internal_setFixedCoordinate(y);
+                previous = { view, y, h: half(view), pinned: true };
+                continue;
+              }
+              const h = half(view);
+              let target = y;
               if (previous) {
-                const minY = previous._internal_getFixedCoordinate() + half(previous) + half(views[i]);
-                if (views[i]._internal_getFixedCoordinate() < minY) views[i]._internal_setFixedCoordinate(minY);
+                const required = previous.y + direction * (previous.h + h);
+                if ((direction === -1 && target < required) || (direction === 1 && target > required)) {
+                  target = required;
+                }
+              }
+              const edge = direction === -1 ? h : this._private__size.height - h;
+              target = direction === -1 ? Math.max(edge, target) : Math.min(edge, target);
+              view._internal_setFixedCoordinate(target);
+              previous = { view, y: target, h, pinned: false };
+            }
+          };
+          // Keep Bid/Ask/VWAP at their exact price coordinates. Resolve only
+          // non-REAL labels outward from the chart midpoint; never shift a group.
+          solveSide(top, -1);
+          solveSide(bottom, 1);
+          // If a pinned REAL label is too close to an edge, move only colliding
+          // non-REAL labels to the opposite side of that fixed anchor.
+          for (let i = 0; i < views.length; i++) {
+            if (pinned[i]) continue;
+            const h = half(views[i]);
+            for (let j = 0; j < views.length; j++) {
+              if (!pinned[j]) continue;
+              const realH = half(views[j]);
+              const realY = original[j];
+              const y = views[i]._internal_getFixedCoordinate();
+              if (Math.abs(y - realY) < h + realH) {
+                const above = realY - (h + realH);
+                const below = realY + (h + realH);
+                const candidate = above >= h ? above : below <= this._private__size.height - h ? below : (realY < center ? below : above);
+                views[i]._internal_setFixedCoordinate(Math.max(h, Math.min(this._private__size.height - h, candidate)));
               }
             }
-            for (let i = segmentEnd - 1; i >= segmentStart; i--) {
-              const next = i + 1 < segmentEnd ? views[i + 1] : (nextAnchor < views.length ? views[nextAnchor] : null);
-              if (next) {
-                const maxY = next._internal_getFixedCoordinate() - half(next) - half(views[i]);
-                if (views[i]._internal_getFixedCoordinate() > maxY) views[i]._internal_setFixedCoordinate(maxY);
-              }
-            }
-            if (nextAnchor >= views.length) break;
-            previousAnchor = nextAnchor;
-            segmentStart = nextAnchor + 1;
           }`;
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
