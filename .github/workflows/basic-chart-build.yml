@@ -56,7 +56,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: basic-chart-build-${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}
+  group: basic-chart-build-${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
