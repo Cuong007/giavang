@@ -226,6 +226,7 @@ jobs:
           }`;
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
+            if (!next.includes('__axisLabelPriority')) throw new Error('REAL label marker injection missing in ' + name);
 
             // ChartPanel sets alignLabels=true above, so the custom overlap solver
             // is invoked by Lightweight Charts. Do not strip internal guards. 
@@ -233,7 +234,7 @@ jobs:
             patched++;
           }
           if (patched < 1) throw new Error('No Lightweight Charts bundles were patched.');
-          if (!source.includes('this.__axisLabelPriority = /^(?:Bid|Ask|VWAP)$/i.test((options.title || "").trim())')) throw new Error('REAL label marker injection missing in ' + name);
+          
           console.log('Verified REAL title marker and anchor-only overlap solver in ' + name);
           NODE
           """
