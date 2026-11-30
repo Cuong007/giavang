@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=a58c9924d27bc1cf06d7a1d300269c4521348b1b
-features=revert-detached-drawing-label-coordinate-experiment,restore-natural-price-coordinate-for-horizon-and-all-drawing-labels,keep-live-bid-ask-price-lines-unchanged
+source_commit=d9bc635d2447a574cba168de46dadf538eb7081c
+features=disable-lightweight-charts-split-axis-label-overlap-pass,keep-native-price-axis-labels-at-true-price-coordinates,fix-upper-half-label-detachment,keep-bid-ask-and-horizon-price-lines-unchanged
