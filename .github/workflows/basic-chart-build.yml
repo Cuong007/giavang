@@ -286,6 +286,12 @@ jobs:
                               for index in range(lo, hi + 1):
                                   print(f"{index:04d}: {numbered[index - 1]}", flush=True)
                           raise RuntimeError("Refusing to execute malformed build recipe")
+                      with open("/tmp/basic-chart-last-step.sh", "w", encoding="utf-8") as debug_file:
+                          debug_file.write(shell_command)
+                      numbered = shell_command.splitlines()
+                      print("BASH_PREFLIGHT_OK; command lines=" + str(len(numbered)), flush=True)
+                      for index in range(132, min(146, len(numbered)) + 1):
+                          print(f"CMD {index:04d}: {numbered[index - 1]}", flush=True)
                       subprocess.run(shell_command, shell=True, executable="/bin/bash",
                                      cwd="/tmp/basic-chart-source", env=env, check=True)
                       break
