@@ -37,7 +37,7 @@ on:
   workflow_dispatch:
     inputs:
       source_branch:
-        description: Source branch in private Cuong007/viewchart
+        description: Source branch in private Cuong007/viewchart (release naming)
         required: true
         type: choice
         options:
@@ -46,6 +46,11 @@ on:
           - basic-chart-v3
           - basic-chart-build77-fix
           - basic-chart-v3-log-tab
+      source_commit:
+        description: Exact private source commit (defaults to verified Build 130)
+        required: false
+        type: string
+        default: d9bc635d2447a574cba168de46dadf538eb7081c
 
 permissions:
   contents: read
@@ -77,6 +82,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || 'd9bc635d2447a574cba168de46dadf538eb7081c' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
@@ -92,10 +98,17 @@ jobs:
           export VIEWCHART_GIT_TOKEN="$TOKEN"
           export GIT_ASKPASS=/tmp/basic-chart-auth/askpass.sh
           export GIT_TERMINAL_PROMPT=0
-          git clone --depth 1 --branch "$SOURCE_BRANCH" https://github.com/Cuong007/viewchart.git /tmp/basic-chart-source
+          git init /tmp/basic-chart-source
+          git -C /tmp/basic-chart-source remote add origin https://github.com/Cuong007/viewchart.git
+          git -C /tmp/basic-chart-source fetch --depth 1 origin "$SOURCE_COMMIT"
+          git -C /tmp/basic-chart-source -c advice.detachedHead=false checkout --detach FETCH_HEAD
           rm -rf /tmp/basic-chart-auth
-          echo "Source branch: $SOURCE_BRANCH"
-          echo "Source commit: $(git -C /tmp/basic-chart-source rev-parse HEAD)"
+          ACTUAL_SOURCE_COMMIT="$(git -C /tmp/basic-chart-source rev-parse HEAD)"
+          test "$ACTUAL_SOURCE_COMMIT" = "$SOURCE_COMMIT"
+          echo "Source branch (release label): $SOURCE_BRANCH"
+          echo "Pinned source commit: $ACTUAL_SOURCE_COMMIT"
+          test "$(sha1sum /tmp/basic-chart-source/src/pages/trading/ChartPanel.tsx | cut -d' ' -f1)" = "0607f042ff89a9a26bb4f5a594143902195d2bda"
+          echo "Build 130 ChartPanel fingerprint verified."
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
