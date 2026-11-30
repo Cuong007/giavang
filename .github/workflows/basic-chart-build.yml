@@ -154,6 +154,45 @@ jobs:
               workflow = yaml.safe_load(handle)
 
           steps = workflow["jobs"]["build"]["steps"]
+
+          # Build 130 baseline: enable the overlap pass and replace its midpoint split
+          # with one global top-to-bottom price-coordinate ordering.
+          chart = "/tmp/basic-chart-source/src/pages/trading/ChartPanel.tsx"
+          with open(chart, encoding="utf-8") as handle:
+              chart_source = handle.read()
+          chart_source, changed = chart_source.replace('alignLabels: false,', 'alignLabels: true,', 1), chart_source.count('alignLabels: false,')
+          if changed != 1:
+              raise RuntimeError(f"Expected exactly one Build130 alignLabels:false, found {changed}")
+          with open(chart, "w", encoding="utf-8") as handle:
+              handle.write(chart_source)
+
+          patch_script = r"""
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root = 'node_modules/lightweight-charts/dist';
+          const files = fs.readdirSync(root).filter((name) => name.endsWith('.js') || name.endsWith('.mjs'));
+          const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
+          const replacement = `views.sort((left, right) => left._internal_coordinate() - right._internal_coordinate());\\n\\t\\tfor (const view of views) {\\n\\t\\t\\tconst halfHeight = Math.floor(view._internal_height(rendererOptions) / 2);\\n\\t\\t\\tconst coordinate = view._internal_coordinate();\\n\\t\\t\\tif (coordinate > -halfHeight && coordinate < halfHeight) view._internal_setFixedCoordinate(halfHeight);\\n\\t\\t\\tif (coordinate > (this._private__size.height - halfHeight) && coordinate < this._private__size.height + halfHeight) view._internal_setFixedCoordinate(this._private__size.height - halfHeight);\\n\\t\\t}\\n\\t\\trecalculateOverlapping(views, -1, this._private__size.height, rendererOptions);`;
+          let patched = 0;
+          for (const name of files) {
+            const file = path.join(root, name);
+            const source = fs.readFileSync(file, 'utf8');
+            if (!source.includes('recalculateOverlapping(bottom')) continue;
+            const next = source.replace(oldBlock, replacement);
+            if (next !== source) { fs.writeFileSync(file, next); patched++; }
+          }
+          if (patched !== 1) throw new Error('Expected exactly one Lightweight Charts bundle patch; got ' + patched);
+          console.log('Verified global price-axis sort patch in ' + patched + ' bundle.');
+          NODE
+          """
+          for step in steps:
+              if step.get("name") == "Add Capacitor Android shell":
+                  cmd = step.get("run", "")
+                  if "npm ci" not in cmd:
+                      raise RuntimeError("npm ci anchor missing in Build130 recipe")
+                  step["run"] = cmd.replace("npm ci", "npm ci\\n" + patch_script, 1)
+
           skip_names = {
               "Checkout Basic Chart",
               "Checkout Basic Chart 2.0",
