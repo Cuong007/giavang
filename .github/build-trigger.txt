@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=7f090735f870c9b10ee1490a72dd6999f8ba3c83
-features=anchor-live-bid-real-label-at-true-price-coordinate,stack-drawing-price-labels-continuously-by-price-around-real,move-label-display-only,preserve-drawing-prices-and-lines
+source_commit=be49d23c9bb6021bfaba4f6d6a3e64adbb695734
+features=preserve-drawing-manager-realtime-bid-anchor-in-clean-upstream-build,anchor-live-bid-real-label-at-true-price-coordinate,stack-drawing-price-labels-continuously-by-price-around-real,move-label-display-only,preserve-drawing-prices-and-lines
