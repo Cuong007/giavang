@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=99a7c26c6a5a0aed03a12de7688af4a333a39b10
+source_commit=87aa50b8932916f788a1b2ee51070afd6af2e0bf
 features=dnse-vn30-ob-fast-scan-5s-isolated-from-itick,anchored-vwap-toolbar-custom-anchor-color-width-style,current-vn30-daily-range-lower-right,retain-existing-60s-itick-monitor-and-notification-flow
