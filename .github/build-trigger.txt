@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=0d7ca25b58525a1a4392c715d73e5ff648258783
-features=priority-live-price-over-vwap-horizontal,hide-vwap-horizontal-labels-near-live-price,stack-horizontal-above-vwap-below-when-colliding,keep-vwap-horizontal-lines-unchanged,initialize-vwap-label-after-chart-manager,runtime-guard-optional-vwap-label-api
+source_commit=8c1f977f8848ecaad065f48a631b468abf39c2b8
+features=unified-native-price-axis-label-collision,show-all-horizontal-labels,native-vwap-last-value-axis-label,retain-native-bid-ask-price-line-labels,no-manual-label-offsets,no-custom-label-hiding
