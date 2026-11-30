@@ -235,7 +235,7 @@ jobs:
           }
           if (patched < 1) throw new Error('No Lightweight Charts bundles were patched.');
           
-          console.log('Verified REAL title marker and anchor-only overlap solver in ' + name);
+          console.log('Verified REAL title marker and anchor-only overlap solver; patched bundles=' + patched);
           NODE
           """
           for step in steps:
