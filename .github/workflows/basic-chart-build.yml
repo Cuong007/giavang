@@ -185,8 +185,8 @@ jobs:
 
             // All price-axis labels share one solver; do not special-case Bid/Ask or VWAP.
             // The original drawing-local solver is removed in the pinned source commit.
-            const alignGuard = /if\\s*\\(!options\\.alignLabels\\)\\s*\\{\\s*return;\\s*\\}/;
-            const simpleAlignGuard = /if\\s*\\(!options\\.alignLabels\\)\\s*return;/;
+            const alignGuard = /if\s*\(!options\.alignLabels\)\s*\{\s*return;\s*\}/;
+            const simpleAlignGuard = /if\s*\(!options\.alignLabels\)\s*return;/;
             if (alignGuard.test(source)) {
               source = source.replace(alignGuard, '');
             } else if (simpleAlignGuard.test(source)) {
