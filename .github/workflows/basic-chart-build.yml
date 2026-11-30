@@ -209,40 +209,27 @@ jobs:
             const availableGap = order.length > 1 ? (height - totalLabelHeight) / (order.length - 1) : 0;
             const gap = Math.max(0, Math.min(2, availableGap));
             const required = (a, b) => half[a] + half[b] + gap;
-            // First pass: preserve true-price order and push labels apart.
-            for (let k = 1; k < order.length; k++) {
-              const prev = order[k - 1], cur = order[k];
-              target[cur] = Math.max(target[cur], target[prev] + required(prev, cur));
-            }
-            // If the stack runs past the lower edge, pack it upward from the edge.
-            if (order.length && target[order[order.length - 1]] > max[order[order.length - 1]]) {
-              const last = order[order.length - 1];
-              target[last] = max[last];
-              for (let k = order.length - 2; k >= 0; k--) {
-                const cur = order[k], next = order[k + 1];
-                target[cur] = Math.min(target[cur], target[next] - required(cur, next));
+            // Group labels whose true coordinates overlap; center each group so all objects push symmetrically.
+            let groupStart = 0;
+            while (groupStart < order.length) {
+              let groupEnd = groupStart;
+              while (groupEnd + 1 < order.length &&
+                original[order[groupEnd + 1]] - original[order[groupEnd]] < required(order[groupEnd], order[groupEnd + 1])) groupEnd++;
+              if (groupEnd > groupStart) {
+                const group = order.slice(groupStart, groupEnd + 1);
+                let span = 0;
+                for (let k = 1; k < group.length; k++) span += required(group[k - 1], group[k]);
+                const center = group.reduce((sum, i) => sum + original[i], 0) / group.length;
+                const first = group[0], last = group[group.length - 1];
+                let startY = center - span / 2;
+                startY = Math.max(min[first], Math.min(max[last] - span, startY));
+                target[first] = startY;
+                for (let k = 1; k < group.length; k++) target[group[k]] = target[group[k - 1]] + required(group[k - 1], group[k]);
               }
+              groupStart = groupEnd + 1;
             }
-            // Correct upper overflow, then run forward again to maintain separation.
-            if (order.length && target[order[0]] < min[order[0]]) {
-              target[order[0]] = min[order[0]];
-              for (let k = 1; k < order.length; k++) {
-                const prev = order[k - 1], cur = order[k];
-                target[cur] = Math.max(target[cur], target[prev] + required(prev, cur));
-              }
-            }
-            // Recenter a dense stack if its labels collectively fit but are pushed to one edge.
-            if (order.length) {
-              const first = order[0], last = order[order.length - 1];
-              if (target[last] > max[last]) {
-                const shift = target[last] - max[last];
-                for (const i of order) target[i] -= shift;
-              }
-              if (target[first] < min[first]) {
-                const shift = min[first] - target[first];
-                for (const i of order) target[i] += shift;
-              }
-            }
+            // Unclustered labels stay at their true coordinate; all moved labels remain within the scale.
+            for (let i = 0; i < views.length; i++) target[i] = Math.max(min[i], Math.min(max[i], target[i]));
             for (let i = 0; i < views.length; i++) views[i]._internal_setFixedCoordinate(target[i]);
             if (this.__axisCollisionDiagnosticCount === undefined) {
               this.__axisCollisionDiagnosticCount = 0;
@@ -250,7 +237,6 @@ jobs:
                 target.filter((y, i) => Math.abs(y - original[i]) > 0.5).length +
                 ' classes=' + views.map((v) => v.constructor && v.constructor.name || 'unknown').join(','));
             }`;
-            
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
             if (!next.includes('[AXIS_COLLISION_ALL]')) throw new Error('Unified axis collision diagnostic missing in ' + name);
