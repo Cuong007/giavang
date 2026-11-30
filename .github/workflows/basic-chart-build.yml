@@ -107,7 +107,7 @@ jobs:
           test "$ACTUAL_SOURCE_COMMIT" = "$SOURCE_COMMIT"
           echo "Source branch (release label): $SOURCE_BRANCH"
           echo "Pinned source commit: $ACTUAL_SOURCE_COMMIT"
-          test "$(git -C /tmp/basic-chart-source hash-object src/pages/trading/ChartPanel.tsx)" = "0607f042ff89a9a26bb4f5a594143902195d2bda"
+          test "$(git -C /tmp/basic-chart-source hash-object src/pages/trading/ChartPanel.tsx)" = "0f999e93b171b4fb5477c4fc00869d5ded01fa68"
           echo "Build 130 ChartPanel fingerprint verified."
 
       - name: Set up Node.js
