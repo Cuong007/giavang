@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=36eb5fa80edee8123d7ad8b1891b3dce6e257dfe
-features=dnse-vn30-ob-fast-scan-5s-isolated-from-itick,anchored-vwap-dropdown-date-time-year-2026-2050-hex-color-input-fix-typescript,daily-range-overlay-settings-toggle-colors-font-size-position-xy-jsx-fix-offset-direction,current-vn30-daily-range-includes-live-candle
+source_commit=80757c031a54520df13512d46151260cf6260074
+features=priority-live-price-over-vwap-horizontal,hide-vwap-horizontal-labels-near-live-price,stack-horizontal-above-vwap-below-when-colliding,keep-vwap-horizontal-lines-unchanged
