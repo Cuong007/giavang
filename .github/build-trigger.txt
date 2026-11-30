@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=d9bc635d2447a574cba168de46dadf538eb7081c
-features=disable-lightweight-charts-split-axis-label-overlap-pass,keep-native-price-axis-labels-at-true-price-coordinates,fix-upper-half-label-detachment,keep-bid-ask-and-horizon-price-lines-unchanged
+source_commit=8434a3db417eb27395a31c0e8098ec0617368654
+features=global-price-axis-label-ordering-no-midpoint-split,keep-real-bid-ask-priority,horizon-attached-to-true-price-coordinate,fix-bundle-patch-matcher
