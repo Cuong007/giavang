@@ -243,7 +243,7 @@ jobs:
                   # This assertion was added after Build130 and is not present in its pinned native baseline.
                   # Keep the baseline source intact; make the newer optional crypto-region guard non-blocking.
                   # Remove only the post-Build130 optional crypto-region assertion; it is not in the pinned baseline.
-                  cmd = "\\n".join(line for line in cmd.splitlines()
+                  cmd = "\n".join(line for line in cmd.splitlines()
                                     if not ("grep -q" in line and "region.isEmpty())" in line))
                   # Inject the custom patch immediately after npm ci; leave all other shell steps intact.
                   step["run"] = cmd.replace("npm ci", "npm ci\n" + patch_script, 1)
