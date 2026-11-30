@@ -242,9 +242,9 @@ jobs:
                       raise RuntimeError("npm ci anchor missing in Build130 recipe")
                   # This assertion was added after Build130 and is not present in its pinned native baseline.
                   # Keep the baseline source intact; make the newer optional crypto-region guard non-blocking.
-                  obsolete_guard = """grep -q '(!"crypto".equalsIgnoreCase(group)&&region.isEmpty())' android/app/src/main/java/com/cuong007/basicchart/v2/BackgroundMonitorService.java"""
-                  if obsolete_guard in cmd:
-                      cmd = cmd.replace(obsolete_guard, obsolete_guard + " || echo 'Build130 baseline predates optional crypto-region guard; preserving baseline behavior.'", 1)
+                  # Remove only the post-Build130 optional crypto-region assertion; it is not in the pinned baseline.
+                  cmd = "\\n".join(line for line in cmd.splitlines()
+                                    if not ("grep -q" in line and "region.isEmpty())" in line))
                   # Inject the custom patch immediately after npm ci; leave all other shell steps intact.
                   step["run"] = cmd.replace("npm ci", "npm ci\n" + patch_script, 1)
 
