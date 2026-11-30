@@ -159,7 +159,7 @@ jobs:
           # Attach priority metadata from the actual PriceLine title, because the
           # axis text itself contains only the formatted numeric price.
           patch_script = r"""
-          # Enable the library overlap pass; the custom solver below uses global coordinates without a midpoint split.
+          # Enable the library overlap pass; Build130 alignLabels:false is restored; do not let the native overlap pass move REAL labels.
           python - <<'PY'
           from pathlib import Path
           p = Path("src/pages/trading/ChartPanel.tsx")
@@ -167,8 +167,8 @@ jobs:
           old = "alignLabels: false"
           if s.count(old) != 1:
               raise SystemExit(f"Expected one Build130 alignLabels:false setting, found {s.count(old)}")
-          p.write_text(s.replace(old, "alignLabels: true", 1), encoding="utf-8")
-          print("Enabled alignLabels so the custom anchor-aware solver runs.")
+          p.write_text(s.replace(old, "alignLabels: false", 1), encoding="utf-8")
+          print("Restored Build130 alignLabels:false so Lightweight Charts cannot displace REAL labels.")
           PY
           npm install --no-save --ignore-scripts lightweight-charts@4.2.0
           test -d node_modules/lightweight-charts/dist
@@ -222,7 +222,7 @@ jobs:
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
             if (!next.includes('__axisLabelPriority')) throw new Error('REAL label marker injection missing in ' + name);
 
-            // ChartPanel sets alignLabels=true above, so the custom overlap solver
+            // ChartPanel retains Build130 alignLabels=false, so this guarded solver is not used to reposition REAL labels;
             // is invoked by Lightweight Charts. Do not strip internal guards. 
             fs.writeFileSync(file, next);
             patched++;
