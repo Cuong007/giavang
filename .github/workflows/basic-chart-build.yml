@@ -185,7 +185,7 @@ jobs:
 
             const titleAnchor = "const showPaneLabel = options.title !== '';"; 
             if (!source.includes(titleAnchor)) throw new Error('PriceLine title anchor not found in bundle ' + name);
-            source = source.replace(titleAnchor, titleAnchor + "\n        this.__axisLabelPriority = /^(?:Bid|Ask|VWAP)$/i.test((options.title || "").trim());");
+            source = source.replace(titleAnchor, titleAnchor + "\n        this.__axisLabelPriority = /^(?:Bid|Ask|VWAP)$/i.test((options.title || '').trim());");
 
             const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
             const replacement = `views.sort((left, right) => left._internal_coordinate() - right._internal_coordinate());
