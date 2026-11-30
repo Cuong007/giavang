@@ -50,7 +50,7 @@ on:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: deb5cb2c0c3bbc6e599139ab645b85464662f458
+        default: 993135dc35b2ad716273b575a3995e6ce9639249
 
 permissions:
   contents: read
@@ -82,7 +82,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || 'deb5cb2c0c3bbc6e599139ab645b85464662f458' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || '993135dc35b2ad716273b575a3995e6ce9639249' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
@@ -183,8 +183,11 @@ jobs:
             let source = fs.readFileSync(file, 'utf8');
             if (!source.includes('recalculateOverlapping(bottom')) continue;
 
-            // All price-axis labels share one solver; do not special-case Bid/Ask or VWAP.
-            // The original drawing-local solver is removed in the pinned source commit.
+            const titleAnchor = "const showPaneLabel = options.title !== '';"; 
+            if (!source.includes(titleAnchor)) throw new Error('PriceLine title anchor not found in bundle ' + name);
+            source = source.replace(titleAnchor, titleAnchor + "\n        this.__axisLabelPriority = /^(?:Bid|Ask|VWAP)$/i.test((options.title || '').trim());");
+            // Build130 disables built-in alignLabels because its midpoint split can push REAL labels to pane edges.
+            // Keep alignLabels=false, but still run our custom global collision solver.
             const alignGuard = /if\s*\(!options\.alignLabels\)\s*\{\s*return;\s*\}/;
             const simpleAlignGuard = /if\s*\(!options\.alignLabels\)\s*return;/;
             if (alignGuard.test(source)) {
@@ -195,59 +198,62 @@ jobs:
               throw new Error('alignLabels early-return guard not found in bundle ' + name);
             }
 
+
             const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
             const replacement = `const original = views.map((view) => view._internal_coordinate());
-            const heights = views.map((view) => Math.max(1, view._internal_height(rendererOptions)));
-            const height = this._private__size.height;
-            const order = views.map((_, i) => i).sort((a, b) => original[a] - original[b]);
-            const target = original.slice();
-            const half = heights.map((h) => Math.ceil(h / 2));
-            const min = half.map((h) => h);
-            const max = half.map((h) => height - h);
-            for (let i = 0; i < views.length; i++) target[i] = Math.max(min[i], Math.min(max[i], original[i]));
-            const totalLabelHeight = heights.reduce((sum, h) => sum + h, 0);
-            const availableGap = order.length > 1 ? (height - totalLabelHeight) / (order.length - 1) : 0;
-            const gap = Math.max(0, Math.min(2, availableGap));
-            const required = (a, b) => half[a] + half[b] + gap;
-            // Group labels whose true coordinates overlap; center each group so all objects push symmetrically.
-            let groupStart = 0;
-            while (groupStart < order.length) {
-              let groupEnd = groupStart;
-              while (groupEnd + 1 < order.length &&
-                original[order[groupEnd + 1]] - original[order[groupEnd]] < required(order[groupEnd], order[groupEnd + 1])) groupEnd++;
-              if (groupEnd > groupStart) {
-                const group = order.slice(groupStart, groupEnd + 1);
-                let span = 0;
-                for (let k = 1; k < group.length; k++) span += required(group[k - 1], group[k]);
-                const center = group.reduce((sum, i) => sum + original[i], 0) / group.length;
-                const first = group[0], last = group[group.length - 1];
-                let startY = center - span / 2;
-                startY = Math.max(min[first], Math.min(max[last] - span, startY));
-                target[first] = startY;
-                for (let k = 1; k < group.length; k++) target[group[k]] = target[group[k - 1]] + required(group[k - 1], group[k]);
-              }
-              groupStart = groupEnd + 1;
+          const pinned = views.map((view) => view.__axisLabelPriority === true);
+          const half = (view) => Math.max(1, Math.floor(view._internal_height(rendererOptions) / 2));
+          const height = this._private__size.height;
+          const target = original.slice();
+          // Preserve the original price order. Never allow a movable label to cross a REAL anchor.
+          const order = views.map((_, i) => i).sort((a, b) => original[a] - original[b]);
+          const gapFor = (i, j) => half(views[i]) + half(views[j]) + 2;
+          for (let i = 0; i < views.length; i++) {
+            if (!pinned[i]) target[i] = Math.max(half(views[i]), Math.min(height - half(views[i]), original[i]));
+          }
+          // Resolve adjacent collisions in original price order, moving both non-anchors outward.
+          for (let pass = 0; pass < views.length * 6 + 12; pass++) {
+            let changed = false;
+            for (let k = 0; k < order.length - 1; k++) {
+              const upper = order[k], lower = order[k + 1];
+              const gap = gapFor(upper, lower);
+              const deficit = gap - (target[lower] - target[upper]);
+              if (deficit <= 0) continue;
+              if (pinned[upper] && pinned[lower]) continue;
+              if (pinned[upper]) target[lower] += deficit;
+              else if (pinned[lower]) target[upper] -= deficit;
+              else { target[upper] -= deficit / 2; target[lower] += deficit / 2; }
+              changed = true;
             }
-            // Unclustered labels stay at their true coordinate; all moved labels remain within the scale.
-            for (let i = 0; i < views.length; i++) target[i] = Math.max(min[i], Math.min(max[i], target[i]));
-            for (let i = 0; i < views.length; i++) views[i]._internal_setFixedCoordinate(target[i]);
-            if (this.__axisCollisionDiagnosticCount === undefined) {
-              this.__axisCollisionDiagnosticCount = 0;
-              console.warn('[AXIS_COLLISION_ALL] labels=' + views.length + ' moved=' +
-                target.filter((y, i) => Math.abs(y - original[i]) > 0.5).length +
-                ' classes=' + views.map((v) => v.constructor && v.constructor.name || 'unknown').join(','));
-            }`;
+            // Keep all movable labels within the axis while anchors remain at their true coordinates.
+            for (let i = 0; i < views.length; i++) {
+              if (pinned[i]) { target[i] = original[i]; continue; }
+              const h = half(views[i]);
+              target[i] = Math.max(h, Math.min(height - h, target[i]));
+            }
+            if (!changed) break;
+          }
+          for (let i = 0; i < views.length; i++) {
+            views[i]._internal_setFixedCoordinate(pinned[i] ? original[i] : target[i]);
+          }
+          // Runtime diagnostic: verify this pass actually sees labels and moves overlapping views.
+          if (this.__axisCollisionDiagnosticCount === undefined) {
+            this.__axisCollisionDiagnosticCount = 0;
+            console.warn('[AXIS_COLLISION] views=' + views.length + ' pinned=' + pinned.filter(Boolean).length +
+              ' types=' + views.map((v) => v.constructor && v.constructor.name || 'unknown').join(','));
+          }`;
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
-            if (!next.includes('[AXIS_COLLISION_ALL]')) throw new Error('Unified axis collision diagnostic missing in ' + name);
+            if (!next.includes('__axisLabelPriority')) throw new Error('REAL label marker injection missing in ' + name);
 
-            // Keep Build130 alignLabels=false; the unified solver above intentionally runs in place of the stock aligner. 
+            // ChartPanel retains Build130 alignLabels=false, so this guarded solver is not used to reposition REAL labels;
+            // is invoked by Lightweight Charts. Do not strip internal guards. 
             fs.writeFileSync(file, next);
             patched++;
           }
           if (patched < 1) throw new Error('No Lightweight Charts bundles were patched.');
           
-          console.log('Verified unified all-label collision solver; patched bundles=' + patched);
+          console.log('Verified REAL title marker and anchor-only overlap solver; patched bundles=' + patched);
           NODE
           """
           for step in steps:
