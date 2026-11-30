@@ -50,7 +50,7 @@ on:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: 27dc25992014afa5b24b9f0c7b03b780ee733dab
+        default: c19e754e2047d94f9576b64bd2db27af39041093
 
 permissions:
   contents: read
@@ -82,7 +82,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || '27dc25992014afa5b24b9f0c7b03b780ee733dab' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || 'c19e754e2047d94f9576b64bd2db27af39041093' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
