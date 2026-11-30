@@ -240,6 +240,16 @@ jobs:
                   cmd = step.get("run", "")
                   if "npm ci" not in cmd:
                       raise RuntimeError("npm ci anchor missing in Build130 recipe")
+                  # Remove the legacy patch heredoc; otherwise its JavaScript is parsed as shell.
+                  import re
+                  cmd, removed = re.subn(
+                      r"\n[ \t]*# Patch Lightweight Charts 4\\.2\\.x:[\\s\\S]*?\n[ \t]*NODE\n",
+                      "\\n",
+                      cmd,
+                      count=1,
+                  )
+                  if removed != 1:
+                      raise RuntimeError("Could not remove legacy Lightweight Charts patch block")
                   step["run"] = cmd.replace("npm ci", "npm ci\n" + patch_script, 1)
 
           skip_names = {
