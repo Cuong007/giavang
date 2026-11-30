@@ -231,13 +231,6 @@ jobs:
                       raise RuntimeError("npm ci anchor missing in Build130 recipe")
                   step["run"] = cmd.replace("npm ci", "npm ci\\n" + patch_script, 1)
 
-          for step in steps:
-              if step.get("name") == "Add Capacitor Android shell":
-                  cmd = step.get("run", "")
-                  if "npm ci" not in cmd:
-                      raise RuntimeError("npm ci anchor missing in Build130 recipe")
-                  step["run"] = cmd.replace("npm ci", "npm ci\\n" + patch_script, 1)
-
           skip_names = {
               "Checkout Basic Chart",
               "Checkout Basic Chart 2.0",
