@@ -50,7 +50,7 @@ on:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: d9bc635d2447a574cba168de46dadf538eb7081c
+        default: b76464d3017e7f801b5e1c3c3af06607cde3439e
 
 permissions:
   contents: read
@@ -82,7 +82,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || 'd9bc635d2447a574cba168de46dadf538eb7081c' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || 'b76464d3017e7f801b5e1c3c3af06607cde3439e' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
@@ -155,7 +155,7 @@ jobs:
 
           steps = workflow["jobs"]["build"]["steps"]
 
-          # Build130 behavior is preserved: alignLabels remains false.
+          # Build130 ChartPanel baseline; new drawing-label collision solver comes from pinned source commit.
           # Attach priority metadata from the actual PriceLine title, because the
           # axis text itself contains only the formatted numeric price.
           patch_script = r"""
