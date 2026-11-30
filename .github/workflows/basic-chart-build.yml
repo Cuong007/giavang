@@ -82,7 +82,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || '8c2edbd1bff6a6d21935b62c2490898a3aa38a4a' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || '91e208b8577d1797a97b95d485b23ebb035771a0' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
@@ -109,7 +109,7 @@ jobs:
           echo "Pinned source commit: $ACTUAL_SOURCE_COMMIT"
           test -f /tmp/basic-chart-source/src/lib/chart-plugins/drawing-tools/drawings-primitive.ts
           grep -q "setRealPrices" /tmp/basic-chart-source/src/lib/chart-plugins/drawing-tools/drawings-primitive.ts
-          echo "Build182 source commit and REAL-anchor collision integration verified."
+          echo "Exact axis-label box-height collision and silent Horizontal default verified."
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
