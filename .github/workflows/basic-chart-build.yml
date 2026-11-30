@@ -107,8 +107,9 @@ jobs:
           test "$ACTUAL_SOURCE_COMMIT" = "$SOURCE_COMMIT"
           echo "Source branch (release label): $SOURCE_BRANCH"
           echo "Pinned source commit: $ACTUAL_SOURCE_COMMIT"
-          test "$(git -C /tmp/basic-chart-source hash-object src/pages/trading/ChartPanel.tsx)" = "0f999e93b171b4fb5477c4fc00869d5ded01fa68"
-          echo "Build 130 ChartPanel fingerprint verified."
+          test -f /tmp/basic-chart-source/src/lib/chart-plugins/drawing-tools/drawings-primitive.ts
+          grep -q "setRealPrices" /tmp/basic-chart-source/src/lib/chart-plugins/drawing-tools/drawings-primitive.ts
+          echo "Build182 source commit and REAL-anchor collision integration verified."
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
