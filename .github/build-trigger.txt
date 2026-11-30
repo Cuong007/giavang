@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@basic-chart-v3-log-tab
-source_commit=ca5df061d1ba2744126309c2cad542bc289593cb
-features=dnse-vn30-ob-fast-scan-5s-isolated-from-itick,anchored-vwap-dropdown-anchor-date-time-year-2026-2050-and-color-hex-fix,daily-range-overlay-settings-toggle-colors-font-size-position-xy,current-vn30-daily-range-includes-live-candle
+source_commit=775636f269079bd9005f40f3d4717c604a8c0029
+features=dnse-vn30-ob-fast-scan-5s-isolated-from-itick,anchored-vwap-dropdown-date-time-year-2026-2050-hex-color-input-fix,daily-range-overlay-settings-toggle-colors-font-size-position-xy,current-vn30-daily-range-includes-live-candle
