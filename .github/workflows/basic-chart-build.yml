@@ -173,7 +173,44 @@ jobs:
           const root = 'node_modules/lightweight-charts/dist';
           const files = fs.readdirSync(root).filter((name) => name.endsWith('.js') || name.endsWith('.mjs'));
           const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
-          const replacement = `views.sort((left, right) => left._internal_coordinate() - right._internal_coordinate());\\n\\t\\tfor (const view of views) {\\n\\t\\t\\tconst halfHeight = Math.floor(view._internal_height(rendererOptions) / 2);\\n\\t\\t\\tconst coordinate = view._internal_coordinate();\\n\\t\\t\\tif (coordinate > -halfHeight && coordinate < halfHeight) view._internal_setFixedCoordinate(halfHeight);\\n\\t\\t\\tif (coordinate > (this._private__size.height - halfHeight) && coordinate < this._private__size.height + halfHeight) view._internal_setFixedCoordinate(this._private__size.height - halfHeight);\\n\\t\\t}\\n\\t\\trecalculateOverlapping(views, -1, this._private__size.height, rendererOptions);`;
+          const replacement = `views.sort((left, right) => left._internal_coordinate() - right._internal_coordinate());
+          const isPinned = (view) => /\\b(?:bid|ask|vwap)\\b/i.test(view._internal_text());
+          const half = (view) => Math.floor(view._internal_height(rendererOptions) / 2);
+          const original = views.map((view) => view._internal_coordinate());
+          const pinned = views.map(isPinned);
+          for (let i = 0; i < views.length; i++) views[i]._internal_setFixedCoordinate(original[i]);
+          let segmentStart = 0;
+          let previousAnchor = -1;
+          while (segmentStart < views.length) {
+            let nextAnchor = segmentStart;
+            while (nextAnchor < views.length && !pinned[nextAnchor]) nextAnchor++;
+            const segmentEnd = nextAnchor;
+            const lower = previousAnchor >= 0 ? original[previousAnchor] + half(views[previousAnchor]) : 0;
+            const upper = nextAnchor < views.length ? original[nextAnchor] - half(views[nextAnchor]) : this._private__size.height;
+            for (let i = segmentStart; i < segmentEnd; i++) {
+              const h = half(views[i]);
+              const desired = original[i];
+              views[i]._internal_setFixedCoordinate(Math.max(lower + h, Math.min(upper - h, desired)));
+            }
+            for (let i = segmentStart; i < segmentEnd; i++) {
+              const previous = i > segmentStart ? views[i - 1] : (previousAnchor >= 0 ? views[previousAnchor] : null);
+              if (previous) {
+                const minY = previous._internal_getFixedCoordinate() + half(previous) + half(views[i]);
+                if (views[i]._internal_getFixedCoordinate() < minY) views[i]._internal_setFixedCoordinate(minY);
+              }
+            }
+            for (let i = segmentEnd - 1; i >= segmentStart; i--) {
+              const next = i + 1 < segmentEnd ? views[i + 1] : (nextAnchor < views.length ? views[nextAnchor] : null);
+              if (next) {
+                const maxY = next._internal_getFixedCoordinate() - half(next) - half(views[i]);
+                if (views[i]._internal_getFixedCoordinate() > maxY) views[i]._internal_setFixedCoordinate(maxY);
+              }
+            }
+            if (nextAnchor >= views.length) break;
+            previousAnchor = nextAnchor;
+            segmentStart = nextAnchor + 1;
+          }`;
+
           let patched = 0;
           for (const name of files) {
             const file = path.join(root, name);
@@ -183,7 +220,7 @@ jobs:
             if (next !== source) { fs.writeFileSync(file, next); patched++; }
           }
           if (patched !== 1) throw new Error('Expected exactly one Lightweight Charts bundle patch; got ' + patched);
-          console.log('Verified global price-axis sort patch in ' + patched + ' bundle.');
+          console.log('Verified priority-preserving global price-axis sort patch in ' + patched + ' bundle.');
           NODE
           """
           for step in steps:
