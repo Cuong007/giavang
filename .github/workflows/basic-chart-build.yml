@@ -155,29 +155,30 @@ jobs:
 
           steps = workflow["jobs"]["build"]["steps"]
 
-          # Build 130 baseline: enable the overlap pass and replace its midpoint split
-          # with one global top-to-bottom price-coordinate ordering.
-          chart = "/tmp/basic-chart-source/src/pages/trading/ChartPanel.tsx"
-          with open(chart, encoding="utf-8") as handle:
-              chart_source = handle.read()
-          chart_source, changed = chart_source.replace('alignLabels: false,', 'alignLabels: true,', 1), chart_source.count('alignLabels: false,')
-          if changed != 1:
-              raise RuntimeError(f"Expected exactly one Build130 alignLabels:false, found {changed}")
-          with open(chart, "w", encoding="utf-8") as handle:
-              handle.write(chart_source)
-
+          # Build130 behavior is preserved: alignLabels remains false.
+          # Attach priority metadata from the actual PriceLine title, because the
+          # axis text itself contains only the formatted numeric price.
           patch_script = r"""
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import path from 'node:path';
           const root = 'node_modules/lightweight-charts/dist';
           const files = fs.readdirSync(root).filter((name) => name.endsWith('.js') || name.endsWith('.mjs'));
-          const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
-          const replacement = `views.sort((left, right) => left._internal_coordinate() - right._internal_coordinate());
-          const isPinned = (view) => /\\b(?:bid|ask|vwap)\\b/i.test(view._internal_text());
-          const half = (view) => Math.floor(view._internal_height(rendererOptions) / 2);
+          let patched = 0;
+          for (const name of files) {
+            const file = path.join(root, name);
+            let source = fs.readFileSync(file, 'utf8');
+            if (!source.includes('recalculateOverlapping(bottom')) continue;
+
+            const titleAnchor = "const showPaneLabel = options.title !== '';"; 
+            if (!source.includes(titleAnchor)) throw new Error('PriceLine title anchor not found in bundle ' + name);
+            source = source.replace(titleAnchor, titleAnchor + "\\n        this.__axisLabelPriority = /^(?:Bid|Ask|VWAP)$/i.test(options.title);");
+
+            const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
+            const replacement = `views.sort((left, right) => left._internal_coordinate() - right._internal_coordinate());
+          const half = (view) => Math.max(1, Math.floor(view._internal_height(rendererOptions) / 2));
           const original = views.map((view) => view._internal_coordinate());
-          const pinned = views.map(isPinned);
+          const pinned = views.map((view) => view.__axisLabelPriority === true);
           for (let i = 0; i < views.length; i++) views[i]._internal_setFixedCoordinate(original[i]);
           let segmentStart = 0;
           let previousAnchor = -1;
@@ -189,8 +190,7 @@ jobs:
             const upper = nextAnchor < views.length ? original[nextAnchor] - half(views[nextAnchor]) : this._private__size.height;
             for (let i = segmentStart; i < segmentEnd; i++) {
               const h = half(views[i]);
-              const desired = original[i];
-              views[i]._internal_setFixedCoordinate(Math.max(lower + h, Math.min(upper - h, desired)));
+              views[i]._internal_setFixedCoordinate(Math.max(lower + h, Math.min(upper - h, original[i])));
             }
             for (let i = segmentStart; i < segmentEnd; i++) {
               const previous = i > segmentStart ? views[i - 1] : (previousAnchor >= 0 ? views[previousAnchor] : null);
@@ -210,19 +210,27 @@ jobs:
             previousAnchor = nextAnchor;
             segmentStart = nextAnchor + 1;
           }`;
-
-          let patched = 0;
-          for (const name of files) {
-            const file = path.join(root, name);
-            const source = fs.readFileSync(file, 'utf8');
-            if (!source.includes('recalculateOverlapping(bottom')) continue;
             const next = source.replace(oldBlock, replacement);
-            if (next !== source) { fs.writeFileSync(file, next); patched++; }
+            if (next === source) throw new Error('Global overlap block not replaced in ' + name);
+
+            const guard = /if\\s*\\(!options\\.alignLabels\\)\\s*\\{\\s*return;\\s*\\}/;
+            const matches = source.match(guard) || [];
+            if (matches.length !== 1) throw new Error('Expected one alignLabels guard in ' + name + ', found ' + matches.length);
+            const finalSource = next.replace(guard, '');
+            fs.writeFileSync(file, finalSource);
+            patched++;
           }
-          if (patched !== 1) throw new Error('Expected exactly one Lightweight Charts bundle patch; got ' + patched);
-          console.log('Verified priority-preserving global price-axis sort patch in ' + patched + ' bundle.');
+          if (patched !== 1) throw new Error('Expected exactly one Lightweight Charts bundle patched; got ' + patched);
+          console.log('Verified custom label layout: Build130 alignLabels=false; Bid/Ask/VWAP pinned from PriceLine titles; remaining labels sorted by price.');
           NODE
           """
+          for step in steps:
+              if step.get("name") == "Add Capacitor Android shell":
+                  cmd = step.get("run", "")
+                  if "npm ci" not in cmd:
+                      raise RuntimeError("npm ci anchor missing in Build130 recipe")
+                  step["run"] = cmd.replace("npm ci", "npm ci\\n" + patch_script, 1)
+
           for step in steps:
               if step.get("name") == "Add Capacitor Android shell":
                   cmd = step.get("run", "")
