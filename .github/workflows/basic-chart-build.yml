@@ -285,8 +285,15 @@ jobs:
                       print("BASH_PREFLIGHT_OK; command lines=" + str(len(numbered)), flush=True)
                       for index in range(132, min(146, len(numbered)) + 1):
                           print(f"CMD {index:04d}: {numbered[index - 1]}", flush=True)
-                      subprocess.run(shell_command, shell=True, executable="/bin/bash",
-                                     cwd="/tmp/basic-chart-source", env=env, check=True)
+                      result = subprocess.run(shell_command, shell=True, executable="/bin/bash",
+                                               cwd="/tmp/basic-chart-source", env=env,
+                                               text=True, capture_output=True)
+                      if result.returncode:
+                          print("PRIVATE_STEP_STDOUT_TAIL:", flush=True)
+                          print((result.stdout or "")[-12000:], flush=True)
+                          print("PRIVATE_STEP_STDERR_TAIL:", flush=True)
+                          print((result.stderr or "")[-12000:], flush=True)
+                          raise subprocess.CalledProcessError(result.returncode, shell_command)
                       break
                   except subprocess.CalledProcessError:
                       if attempt >= max_attempts:
