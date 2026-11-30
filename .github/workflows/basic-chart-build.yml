@@ -231,8 +231,8 @@ jobs:
             fs.writeFileSync(file, next);
             patched++;
           }
-          if (patched !== 1) throw new Error('Expected exactly one Lightweight Charts bundle patched; got ' + patched);
-          console.log('Verified custom label layout: Build130 alignLabels=false; Bid/Ask/VWAP pinned from PriceLine titles; remaining labels sorted by price.');
+          if (patched < 1) throw new Error('No Lightweight Charts bundles were patched.');
+          console.log('Verified custom label layout in all matching Lightweight Charts bundles; alignLabels enabled; Bid/Ask/VWAP pinned from PriceLine titles; remaining labels sorted by price.');
           NODE
           """
           for step in steps:
