@@ -49,6 +49,7 @@ on:
           - perf/dedupe-background-monitor-stop-build201
           - fix/float-foreground-lifecycle-build202
           - perf/dnse-fast-scan-throttle-build204
+          - basic-chart-v3-log-tab
       source_commit:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
@@ -59,7 +60,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: basic-chart-build-${{ inputs.source_branch || 'perf/dnse-fast-scan-throttle-build204' }}-${{ github.sha }}
+  group: basic-chart-build-${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -84,8 +85,8 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/dnse-fast-scan-throttle-build204' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || 'a282567b2ef668ed21123f3adbf366d50086d695' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || 'aa653df29617738bee27e0a38673991d71336571' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
@@ -142,7 +143,7 @@ jobs:
 
       - name: Run private build recipe (without pushing source)
         env:
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/dnse-fast-scan-throttle-build204' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}
         run: |
           set -euo pipefail
           cd /tmp/basic-chart-source
@@ -345,7 +346,7 @@ jobs:
           apk_candidates.sort(key=lambda path: os.path.getmtime(path), reverse=True)
           selected = apk_candidates[0]
           source_branch = os.environ.get("SOURCE_BRANCH", "")
-          apk_name = "Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "perf/dnse-fast-scan-throttle-build204") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))
+          apk_name = "Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "perf/dnse-fast-scan-throttle-build204", "basic-chart-v3-log-tab") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))
           target = os.path.join("/tmp", apk_name)
           with open(selected, "rb") as src, open(target, "wb") as dst:
               dst.write(src.read())
@@ -357,7 +358,7 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/dnse-fast-scan-throttle-build204' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'basic-chart-v3-log-tab' }}
           GH_TOKEN: ${{ secrets.VIEWCHART_TOKEN || secrets.VIEWCHART_READ_TOKEN }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
@@ -370,7 +371,7 @@ jobs:
           VERSION="$(tr -d '[:space:]' < /tmp/basic-chart-source/BASIC_CHART_VERSION)"
           SOURCE_SHA="$(git -C /tmp/basic-chart-source rev-parse HEAD)"
           TAG="basic-chart-${SOURCE_BRANCH}-v${VERSION}-build${GITHUB_RUN_NUMBER}"
-          if [[ "$SOURCE_BRANCH" == "basic-chart-v3" || "$SOURCE_BRANCH" == "perf/mobile-candle-context-coalesce-build200" || "$SOURCE_BRANCH" == "perf/dedupe-background-monitor-stop-build201" || "$SOURCE_BRANCH" == "fix/float-foreground-lifecycle-build202" || "$SOURCE_BRANCH" == "perf/dnse-fast-scan-throttle-build204" ]]; then
+          if [[ "$SOURCE_BRANCH" == "basic-chart-v3" || "$SOURCE_BRANCH" == "perf/mobile-candle-context-coalesce-build200" || "$SOURCE_BRANCH" == "perf/dedupe-background-monitor-stop-build201" || "$SOURCE_BRANCH" == "fix/float-foreground-lifecycle-build202" || "$SOURCE_BRANCH" == "perf/dnse-fast-scan-throttle-build204" || "$SOURCE_BRANCH" == "basic-chart-v3-log-tab" ]]; then
             TITLE="Basic Chart V3 LOG diagnostics v${VERSION} (build ${GITHUB_RUN_NUMBER})"
             APK_NAME="Basic_chart_3.0.0.apk"
           elif [[ "$SOURCE_BRANCH" == "basic-chart-v2.2.0" ]]; then
