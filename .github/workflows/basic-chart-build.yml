@@ -45,19 +45,20 @@ on:
           - basic-chart-v2.2.0
           - basic-chart-v3
           - basic-chart-build77-fix
-          - perf/realtime-overlays-throttle-build198
-          - perf/realtime-overlays-throttle-build198
+          - perf/mobile-realtime-tick-coalesce-build199
+          - perf/mobile-realtime-tick-coalesce-build199
+          - perf/mobile-realtime-tick-coalesce-build199
       source_commit:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: 6f57114d77b2656b44864833199bf87514e5d8a1
+        default: e538d9e6a778c15e496523dfd9013090b3f9f915
 
 permissions:
   contents: read
 
 concurrency:
-  group: basic-chart-build-${{ inputs.source_branch || 'perf/realtime-overlays-throttle-build198' }}-${{ github.sha }}
+  group: basic-chart-build-${{ inputs.source_branch || 'perf/mobile-realtime-tick-coalesce-build199' }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -82,8 +83,8 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/realtime-overlays-throttle-build198' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || '6f57114d77b2656b44864833199bf87514e5d8a1' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/mobile-realtime-tick-coalesce-build199' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || 'e538d9e6a778c15e496523dfd9013090b3f9f915' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
@@ -140,7 +141,7 @@ jobs:
 
       - name: Run private build recipe (without pushing source)
         env:
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/realtime-overlays-throttle-build198' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/mobile-realtime-tick-coalesce-build199' }}
         run: |
           set -euo pipefail
           cd /tmp/basic-chart-source
@@ -343,7 +344,7 @@ jobs:
           apk_candidates.sort(key=lambda path: os.path.getmtime(path), reverse=True)
           selected = apk_candidates[0]
           source_branch = os.environ.get("SOURCE_BRANCH", "")
-          apk_name = "Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/realtime-overlays-throttle-build198") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))
+          apk_name = "Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-realtime-tick-coalesce-build199") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))
           target = os.path.join("/tmp", apk_name)
           with open(selected, "rb") as src, open(target, "wb") as dst:
               dst.write(src.read())
@@ -355,7 +356,7 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/realtime-overlays-throttle-build198' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/mobile-realtime-tick-coalesce-build199' }}
           GH_TOKEN: ${{ secrets.VIEWCHART_TOKEN || secrets.VIEWCHART_READ_TOKEN }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
@@ -368,7 +369,7 @@ jobs:
           VERSION="$(tr -d '[:space:]' < /tmp/basic-chart-source/BASIC_CHART_VERSION)"
           SOURCE_SHA="$(git -C /tmp/basic-chart-source rev-parse HEAD)"
           TAG="basic-chart-${SOURCE_BRANCH}-v${VERSION}-build${GITHUB_RUN_NUMBER}"
-          if [[ "$SOURCE_BRANCH" == "basic-chart-v3" || "$SOURCE_BRANCH" == "perf/realtime-overlays-throttle-build198" ]]; then
+          if [[ "$SOURCE_BRANCH" == "basic-chart-v3" || "$SOURCE_BRANCH" == "perf/mobile-realtime-tick-coalesce-build199" ]]; then
             TITLE="Basic Chart V3 LOG diagnostics v${VERSION} (build ${GITHUB_RUN_NUMBER})"
             APK_NAME="Basic_chart_3.0.0.apk"
           elif [[ "$SOURCE_BRANCH" == "basic-chart-v2.2.0" ]]; then
