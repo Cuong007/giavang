@@ -53,7 +53,7 @@ on:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: b664200cf9683364d68536d0bcf4bc3ace84c085
+        default: 3399bc0a5c2b7e4e8e3209d1e9654d2a14996840
 
 permissions:
   contents: read
