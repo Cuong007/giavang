@@ -50,7 +50,7 @@ on:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: b3651bb1f6079ab0ffd9d4281bf2bcf388b2c2b5
+        default: ad2e89f28670ca9736a540d74dc367d4c4453d7c
 
 permissions:
   contents: read
@@ -82,7 +82,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/news-overlay-no-tick-rebuild-build192' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || 'b3651bb1f6079ab0ffd9d4281bf2bcf388b2c2b5' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || 'ad2e89f28670ca9736a540d74dc367d4c4453d7c' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
