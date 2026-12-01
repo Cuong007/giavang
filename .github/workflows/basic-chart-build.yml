@@ -54,7 +54,7 @@ on:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: af90bf3b7b2166419bc6ccafe1fd9d77df815079
+        default: 5870a631fd724e0490b1975a148d803d7f8567cc
 
 permissions:
   contents: read
@@ -86,7 +86,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/vn30-itick-pipeline-build215' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || 'af90bf3b7b2166419bc6ccafe1fd9d77df815079' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || '5870a631fd724e0490b1975a148d803d7f8567cc' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
