@@ -53,7 +53,7 @@ on:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: a1d1515ee5781edc2bef7e23edfdaaf597e5bc7e
+        default: f9c2d4855492f039e696f8454935cad52328d8bc
 
 permissions:
   contents: read
@@ -85,7 +85,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/dnse-fast-scan-throttle-build204' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || 'a1d1515ee5781edc2bef7e23edfdaaf597e5bc7e' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || 'f9c2d4855492f039e696f8454935cad52328d8bc' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
