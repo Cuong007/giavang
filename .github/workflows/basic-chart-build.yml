@@ -46,20 +46,18 @@ on:
           - basic-chart-v3
           - basic-chart-build77-fix
           - perf/mobile-candle-context-coalesce-build200
-          - perf/mobile-candle-context-coalesce-build200
-          - perf/mobile-candle-context-coalesce-build200
-          - perf/mobile-candle-context-coalesce-build200
+          - perf/dedupe-background-monitor-stop-build201
       source_commit:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: c74d23fa05d471d7a7ec169ff034e0fbddd15e27
+        default: 0d45837fe94f7d8a0ee62a7a0247b1c14fed80be
 
 permissions:
   contents: read
 
 concurrency:
-  group: basic-chart-build-${{ inputs.source_branch || 'perf/mobile-candle-context-coalesce-build200' }}-${{ github.sha }}
+  group: basic-chart-build-${{ inputs.source_branch || 'perf/dedupe-background-monitor-stop-build201' }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -85,7 +83,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'perf/mobile-candle-context-coalesce-build200' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || 'c74d23fa05d471d7a7ec169ff034e0fbddd15e27' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || '0d45837fe94f7d8a0ee62a7a0247b1c14fed80be' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
@@ -345,7 +343,7 @@ jobs:
           apk_candidates.sort(key=lambda path: os.path.getmtime(path), reverse=True)
           selected = apk_candidates[0]
           source_branch = os.environ.get("SOURCE_BRANCH", "")
-          apk_name = "Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))
+          apk_name = "Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))
           target = os.path.join("/tmp", apk_name)
           with open(selected, "rb") as src, open(target, "wb") as dst:
               dst.write(src.read())
@@ -370,7 +368,7 @@ jobs:
           VERSION="$(tr -d '[:space:]' < /tmp/basic-chart-source/BASIC_CHART_VERSION)"
           SOURCE_SHA="$(git -C /tmp/basic-chart-source rev-parse HEAD)"
           TAG="basic-chart-${SOURCE_BRANCH}-v${VERSION}-build${GITHUB_RUN_NUMBER}"
-          if [[ "$SOURCE_BRANCH" == "basic-chart-v3" || "$SOURCE_BRANCH" == "perf/mobile-candle-context-coalesce-build200" ]]; then
+          if [[ "$SOURCE_BRANCH" == "basic-chart-v3" || "$SOURCE_BRANCH" == "perf/mobile-candle-context-coalesce-build200" || "$SOURCE_BRANCH" == "perf/dedupe-background-monitor-stop-build201" ]]; then
             TITLE="Basic Chart V3 LOG diagnostics v${VERSION} (build ${GITHUB_RUN_NUMBER})"
             APK_NAME="Basic_chart_3.0.0.apk"
           elif [[ "$SOURCE_BRANCH" == "basic-chart-v2.2.0" ]]; then
