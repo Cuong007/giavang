@@ -53,7 +53,7 @@ on:
         description: Exact private source commit (defaults to verified Build 130)
         required: false
         type: string
-        default: 160a6fbd40245f2a6ed9613db21ab9d14bffd70a
+        default: bdc89458caae1946b8ef8c42971fb9dea81ce3a0
 
 permissions:
   contents: read
@@ -85,7 +85,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-foreground-lifecycle-build202' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || '160a6fbd40245f2a6ed9613db21ab9d14bffd70a' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || 'bdc89458caae1946b8ef8c42971fb9dea81ce3a0' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
