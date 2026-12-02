@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v4.0-build110-independent
 source_commit=a50d82fae94d737430c5d04b98e5a290c75720d6
 features=isolated-v4-build110-daily-range-badge-ob-midline-real-priority-axis-label-layout
-retrigger=manager-preservation-and-typecheck-fix
+retrigger=v4-application-id-and-preserved-manager
