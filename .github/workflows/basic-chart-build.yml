@@ -74,6 +74,31 @@ jobs:
       - name: Checkout public build runner
         uses: actions/checkout@v4
 
+      - name: Resolve exact private source revision
+        id: resolve_source
+        env:
+          INPUT_SOURCE_BRANCH: ${{ inputs.source_branch }}
+          INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          SOURCE_BRANCH="${INPUT_SOURCE_BRANCH:-}"
+          SOURCE_COMMIT="${INPUT_SOURCE_COMMIT:-}"
+          if [[ -z "$SOURCE_BRANCH" || -z "$SOURCE_COMMIT" ]]; then
+            test -f .github/build-trigger.txt
+            TRIGGER_BRANCH="$(sed -n 's#^source=Cuong007/viewchart@##p' .github/build-trigger.txt | head -n1)"
+            TRIGGER_COMMIT="$(sed -n 's/^source_commit=//p' .github/build-trigger.txt | head -n1)"
+            SOURCE_BRANCH="${SOURCE_BRANCH:-$TRIGGER_BRANCH}"
+            SOURCE_COMMIT="${SOURCE_COMMIT:-$TRIGGER_COMMIT}"
+          fi
+          if [[ -z "$SOURCE_BRANCH" || ! "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Missing/invalid exact Basic Chart source branch or 40-character commit."
+            exit 1
+          fi
+          echo "branch=$SOURCE_BRANCH" >> "$GITHUB_OUTPUT"
+          echo "commit=$SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "Resolved source branch=$SOURCE_BRANCH"
+          echo "Resolved source commit=$SOURCE_COMMIT"
+
       - name: Validate private repository token
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
@@ -88,8 +113,8 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || '93d1b15c97f9ea29a7c29bf67c6fb3e53b7bedab' }}
+          SOURCE_BRANCH: ${{ steps.resolve_source.outputs.branch }}
+          SOURCE_COMMIT: ${{ steps.resolve_source.outputs.commit }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
@@ -146,7 +171,7 @@ jobs:
 
       - name: Run private build recipe (without pushing source)
         env:
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}
+          SOURCE_BRANCH: ${{ steps.resolve_source.outputs.branch }}
         run: |
           set -euo pipefail
           cd /tmp/basic-chart-source
@@ -361,7 +386,7 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}
+          SOURCE_BRANCH: ${{ steps.resolve_source.outputs.branch }}
           GH_TOKEN: ${{ secrets.VIEWCHART_TOKEN || secrets.VIEWCHART_READ_TOKEN }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
