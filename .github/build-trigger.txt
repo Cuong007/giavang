@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@feature/ob-midpoint-drawing-tool
-source_commit=6a5ee2c0f59974a56eba6d3993a0fa698dbcda9f
-features=build229-base;ob-midpoint-drawing-tool;touch-drag-down-inside-ob;auto-detect-ob-top-bottom;horizontal-style-settings;line-starts-at-ob-left-edge;ob-midpoint-hit-test-unit-tests
+source_commit=eef5caad16d7cab4cfe28d85b877ebb0cfeb5c01
+features=build229-base;ob-midpoint-drawing-tool;touch-drag-down-inside-ob;auto-detect-ob-top-bottom;horizontal-style-settings;line-starts-at-ob-left-edge;ob-midpoint-hit-test-unit-tests;preserve-new-ob-tool-source-files-in-clean-build
