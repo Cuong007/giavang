@@ -1,3 +1,3 @@
-source=Cuong007/viewchart@perf/dnse-fast-scan-throttle-build204
-source_commit=f5ed8f003c32fd2f4ea9ba5b40a8ffa27475e165
-features=fvg-open-background-100-bars-and-midline-css-color-settings
+source=Cuong007/viewchart@v4.0-build110-independent
+source_commit=a50d82fae94d737430c5d04b98e5a290c75720d6
+features=isolated-v4-build110-daily-range-badge-ob-midline-real-priority-axis-label-layout
