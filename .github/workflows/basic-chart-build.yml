@@ -63,7 +63,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: basic-chart-build-${{ inputs.source_branch || 'v4.0-build110-independent' }}-${{ github.sha }}
+  group: basic-chart-build-${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -89,7 +89,7 @@ jobs:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
           SOURCE_BRANCH: ${{ inputs.source_branch || 'v4.0-build110-independent' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || 'ed28a9d7431361c58643bb46528d41b020682278' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || '93d1b15c97f9ea29a7c29bf67c6fb3e53b7bedab' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
