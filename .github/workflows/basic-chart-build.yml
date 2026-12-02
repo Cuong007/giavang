@@ -34,6 +34,8 @@ name: Build Basic Chart APK (private source)
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - .github/workflows/basic-chart-build.yml
   workflow_dispatch:
     inputs:
       source_branch:
@@ -41,6 +43,7 @@ on:
         required: true
         type: choice
         options:
+          - v4.0-build110-independent
           - basic-chart-v2
           - basic-chart-v2.2.0
           - basic-chart-v3
@@ -49,18 +52,18 @@ on:
           - perf/dedupe-background-monitor-stop-build201
           - fix/float-foreground-lifecycle-build202
           - perf/dnse-fast-scan-throttle-build204
-          - fix/float-memory-pressure-build224
+          - v4.0-build110-independent
       source_commit:
-        description: Exact private source commit (defaults to verified Build 130)
+        description: Exact private source commit (defaults to isolated V4.0 Build110 clone)
         required: false
         type: string
-        default: 93d1b15c97f9ea29a7c29bf67c6fb3e53b7bedab
+        default: a50d82fae94d737430c5d04b98e5a290c75720d6
 
 permissions:
   contents: read
 
 concurrency:
-  group: basic-chart-build-${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}-${{ github.sha }}
+  group: basic-chart-build-${{ inputs.source_branch || 'v4.0-build110-independent' }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -85,7 +88,7 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'v4.0-build110-independent' }}
           SOURCE_COMMIT: ${{ inputs.source_commit || '93d1b15c97f9ea29a7c29bf67c6fb3e53b7bedab' }}
         run: |
           set -euo pipefail
@@ -143,7 +146,7 @@ jobs:
 
       - name: Run private build recipe (without pushing source)
         env:
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'v4.0-build110-independent' }}
         run: |
           set -euo pipefail
           cd /tmp/basic-chart-source
@@ -346,7 +349,7 @@ jobs:
           apk_candidates.sort(key=lambda path: os.path.getmtime(path), reverse=True)
           selected = apk_candidates[0]
           source_branch = os.environ.get("SOURCE_BRANCH", "")
-          apk_name = "Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "fix/float-memory-pressure-build224") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))
+          apk_name = "Basic_chart_4.0.apk" if source_branch == "v4.0-build110-independent" else ("Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "fix/float-memory-pressure-build224") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk")))
           target = os.path.join("/tmp", apk_name)
           with open(selected, "rb") as src, open(target, "wb") as dst:
               dst.write(src.read())
@@ -358,7 +361,7 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'v4.0-build110-independent' }}
           GH_TOKEN: ${{ secrets.VIEWCHART_TOKEN || secrets.VIEWCHART_READ_TOKEN }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
@@ -371,7 +374,10 @@ jobs:
           VERSION="$(tr -d '[:space:]' < /tmp/basic-chart-source/BASIC_CHART_VERSION)"
           SOURCE_SHA="$(git -C /tmp/basic-chart-source rev-parse HEAD)"
           TAG="basic-chart-${SOURCE_BRANCH}-v${VERSION}-build${GITHUB_RUN_NUMBER}"
-          if [[ "$SOURCE_BRANCH" == "basic-chart-v3" || "$SOURCE_BRANCH" == "perf/mobile-candle-context-coalesce-build200" || "$SOURCE_BRANCH" == "perf/dedupe-background-monitor-stop-build201" || "$SOURCE_BRANCH" == "fix/float-foreground-lifecycle-build202" || "$SOURCE_BRANCH" == "fix/float-memory-pressure-build224" ]]; then
+          if [[ "$SOURCE_BRANCH" == "v4.0-build110-independent" ]]; then
+            TITLE="Basic Chart V4.0 (Build110 clone) v${VERSION} (build ${GITHUB_RUN_NUMBER})"
+            APK_NAME="Basic_chart_4.0.apk"
+          elif [[ "$SOURCE_BRANCH" == "basic-chart-v3" || "$SOURCE_BRANCH" == "perf/mobile-candle-context-coalesce-build200" || "$SOURCE_BRANCH" == "perf/dedupe-background-monitor-stop-build201" || "$SOURCE_BRANCH" == "fix/float-foreground-lifecycle-build202" || "$SOURCE_BRANCH" == "fix/float-memory-pressure-build224" ]]; then
             TITLE="Basic Chart V3 LOG diagnostics v${VERSION} (build ${GITHUB_RUN_NUMBER})"
             APK_NAME="Basic_chart_3.0.0.apk"
           elif [[ "$SOURCE_BRANCH" == "basic-chart-v2.2.0" ]]; then
