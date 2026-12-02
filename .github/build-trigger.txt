@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@feature/ob-midpoint-drawing-tool
-source_commit=0d63e0b9375eed3c7c3b41b87658972d3767beed
-features=build242-ob-midpoint-base;independent-draggable-ob-midpoint-icon;persist-icon-position;auto-lock-midpoint;copy-ob-left-edge-as-bold-midpoint-color-line;fvg-overlay-zorder-top;remove-ob-arrow-rendering
+source_commit=d383b8177985da2eda5e8ae82b6e65627d324287
+features=build242-ob-midpoint-base;midpoint-only-copied-ob-left-edge-marker;midpoint-marker-color-and-bold-width;drawings-zorder-top;fvg-ob-zorder-normal;no-global-ob-edge-changes;no-arrows
