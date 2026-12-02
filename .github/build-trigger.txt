@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@feature/ob-midpoint-drawing-tool
 source_commit=4d5ecfad45c2005dfc13df2a3bfaa9cdebfea7cb
-features=build242-ob-midpoint-base;dedicated-ob-midpoint-edge-geometry;copy-selected-ob-left-edge-time-top-bottom;midpoint-edge-color-and-4px-width;final-render-pass-above-all-drawings;drawings-zorder-top;fvg-ob-zorder-normal;no-arrows;no-global-ob-edge-changes;android-emulator-smoke-test;capture-screen-and-logcat
+features=build242-ob-midpoint-base;dedicated-ob-midpoint-edge-geometry;copy-selected-ob-left-edge-time-top-bottom;midpoint-edge-color-and-4px-width;final-render-pass-above-all-drawings;drawings-zorder-top;fvg-ob-zorder-normal;no-arrows;no-global-ob-edge-changes;android-emulator-smoke-test;capture-screen-and-logcat;force-tcg-software-emulation
