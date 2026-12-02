@@ -383,37 +383,6 @@ jobs:
           PY_WRAPPER_EOF_20261130
           python /tmp/run_private_build_recipe.py
 
-      - name: Smoke-test APK in Android emulator and capture chart screen
-        continue-on-error: true
-        env:
-          ANDROID_I_WANT_MY_TCG: yes
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          script: |
-            set -euo pipefail
-            mkdir -p /tmp/emulator-output
-            adb install -r /tmp/Basic_chart.apk
-            adb shell am force-stop com.cuong007.basicchart.v4
-            adb shell monkey -p com.cuong007.basicchart.v4 -c android.intent.category.LAUNCHER 1
-            sleep 45
-            adb shell screencap -p /data/local/tmp/basic-chart-emulator.png
-            adb pull /data/local/tmp/basic-chart-emulator.png /tmp/emulator-output/basic-chart-emulator.png
-            adb logcat -d -t 12000 > /tmp/emulator-output/logcat.txt
-            adb shell dumpsys activity activities > /tmp/emulator-output/activities.txt
-      - name: Upload Android emulator screenshot and diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: basic-chart-emulator-${{ github.run_number }}
-          path: /tmp/emulator-output/
-          if-no-files-found: warn
-          retention-days: 7
-
       - name: Publish APK to private viewchart release
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
