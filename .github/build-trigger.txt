@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@feature/ob-midpoint-drawing-tool
-source_commit=bd6fcca275d86f92589bbb6587985b2898c16f70
-features=build242-ob-midpoint-base;independent-draggable-ob-midpoint-icon;persist-icon-position;remove-ob-midpoint-from-lines;auto-lock-midpoint;ob-top-bottom-arrows;shared-arrow-line-color;arrow-size-setting;fix-equal-icon-import;normalize-ob-top-bottom-prices;drawings-pane-zorder-top;arrow-contrast-halo;fvg-ob-zorder-normal-drawing-tools-top;fix-zorder-comment-syntax;lower-ob-edge-bold-segment
+source_commit=19beb2122327872082e2e1f009755c6d1dfb8c2d
+features=build242-ob-midpoint-base;independent-draggable-ob-midpoint-icon;persist-icon-position;remove-ob-midpoint-from-lines;auto-lock-midpoint;ob-midpoint-vertical-top-to-bottom-edge-marker;shared-midpoint-line-color;bold-marker-stroke;drawings-pane-zorder-top;fvg-ob-zorder-normal-drawing-tools-top;remove-ob-arrow-rendering-and-size-setting
