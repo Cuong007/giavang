@@ -63,7 +63,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: basic-chart-build-${{ inputs.source_branch || 'v4.0-build110-independent' }}-${{ github.sha }}
+  group: basic-chart-build-${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -88,8 +88,8 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'v4.0-build110-independent' }}
-          SOURCE_COMMIT: ${{ inputs.source_commit || '678244b4c572a30bccc3d6400b298060ba385d6c' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}
+          SOURCE_COMMIT: ${{ inputs.source_commit || '93d1b15c97f9ea29a7c29bf67c6fb3e53b7bedab' }}
         run: |
           set -euo pipefail
           TOKEN="${VIEWCHART_TOKEN:-${VIEWCHART_READ_TOKEN:-}}"
@@ -146,7 +146,7 @@ jobs:
 
       - name: Run private build recipe (without pushing source)
         env:
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'v4.0-build110-independent' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}
         run: |
           set -euo pipefail
           cd /tmp/basic-chart-source
@@ -361,7 +361,7 @@ jobs:
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
           VIEWCHART_READ_TOKEN: ${{ secrets.VIEWCHART_READ_TOKEN }}
-          SOURCE_BRANCH: ${{ inputs.source_branch || 'v4.0-build110-independent' }}
+          SOURCE_BRANCH: ${{ inputs.source_branch || 'fix/float-memory-pressure-build224' }}
           GH_TOKEN: ${{ secrets.VIEWCHART_TOKEN || secrets.VIEWCHART_READ_TOKEN }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
