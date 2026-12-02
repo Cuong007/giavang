@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@v4.0-build110-independent
-source_commit=afc0e8b031e5a02c50dd3b6729f7597af29e0923
-features=build230-base;fix-ob-midline-only-current-session-and-clip-at-session-end;restore-build225-open-price-background;preserve-fvg-settings;vn30f1m-local-session-boundary;add-ob-midline-and-fvg-settings-tests
+source_commit=f2d8e38be0112a541a164b2f017c0a273fbf47f4
+features=build230-base;fix-ob-midline-only-current-session-and-clip-at-session-end;restore-build225-session-background-and-open-line;remove-extra-post-real-background-boxes;preserve-fvg-settings;add-ob-midline-and-background-behavior-tests
