@@ -229,8 +229,7 @@ jobs:
             const titleAnchor = "const showPaneLabel = options.title !== '';"; 
             if (!source.includes(titleAnchor)) throw new Error('PriceLine title anchor not found in bundle ' + name);
             source = source.replace(titleAnchor, titleAnchor + "\n        this.__axisLabelPriority = /^(?:Bid|Ask)$/i.test((options.title || '').trim());");
-            // Build130 disables built-in alignLabels because its midpoint split can push REAL labels to pane edges.
-            // Keep alignLabels=false, but still run our custom global collision solver.
+            // Replace the built-in midpoint-based split entirely; custom solver uses REAL anchors only.
             const alignGuard = /if\s*\(!options\.alignLabels\)\s*\{\s*return;\s*\}/;
             const simpleAlignGuard = /if\s*\(!options\.alignLabels\)\s*return;/;
             if (alignGuard.test(source)) {
@@ -248,48 +247,61 @@ jobs:
           const half = (view) => Math.max(1, Math.ceil(view._internal_height(rendererOptions) / 2));
           const height = this._private__size.height;
           const target = original.slice();
-          const order = views.map((_, i) => i).sort((a, b) => original[a] - original[b]);
-          const anchors = order.filter((i) => pinned[i]);
-          const gapFor = (a, b) => half(views[a]) + half(views[b]) + 2;
-          const hide = (i, direction) => { target[i] = direction < 0 ? -10000 : height + 10000; };
+          const anchors = views.map((_, i) => i).filter((i) => pinned[i])
+            .sort((a, b) => original[a] - original[b]);
+          const occupied = anchors.map((i) => ({ y: original[i], half: half(views[i]), index: i }));
+          const movable = views.map((_, i) => i).filter((i) => !pinned[i]).map((i) => {
+            let nearest = anchors[0];
+            for (const anchor of anchors.slice(1)) {
+              if (Math.abs(original[i] - original[anchor]) < Math.abs(original[i] - original[nearest])) nearest = anchor;
+            }
+            return { i, anchor: nearest, distance: anchors.length ? Math.abs(original[i] - original[nearest]) : Infinity,
+              side: anchors.length && original[i] < original[nearest] ? -1 : 1 };
+          }).sort((a, b) => a.distance - b.distance || original[a.i] - original[b.i] || a.i - b.i);
+          const hide = (i) => { target[i] = original[i] < height / 2 ? -10000 : height + 10000; };
           if (anchors.length) {
-            // Partition labels between REAL anchors. Each group packs outward from its nearest REAL.
-            for (let ai = 0; ai < anchors.length; ai++) {
-              const anchor = anchors[ai];
-              const yAnchor = original[anchor];
-              const lowerBound = ai === 0 ? -Infinity : (original[anchors[ai - 1]] + yAnchor) / 2;
-              const upperBound = ai === anchors.length - 1 ? Infinity : (yAnchor + original[anchors[ai + 1]]) / 2;
-              const group = order.filter((i) => !pinned[i] && original[i] >= lowerBound && original[i] <= upperBound);
-              const above = group.filter((i) => original[i] <= yAnchor).sort((a, b) => original[b] - original[a]);
-              const below = group.filter((i) => original[i] > yAnchor).sort((a, b) => original[a] - original[b]);
-              let edge = yAnchor - half(views[anchor]);
-              for (const i of above) {
-                const center = Math.min(original[i], edge - 2 - half(views[i]));
-                target[i] = center;
-                edge = center - half(views[i]);
+            // REAL anchors are fixed. Labels are processed nearest-REAL first,
+            // independently of the pane midpoint; untouched labels keep raw Y.
+            for (const item of movable) {
+              const i = item.i;
+              const halfCurrent = half(views[i]);
+              let candidate = original[i];
+              while (true) {
+                const collision = occupied.find((other) =>
+                  Math.abs(candidate - other.y) < halfCurrent + other.half);
+                if (!collision) break;
+                candidate = item.side < 0
+                  ? Math.min(candidate, collision.y - halfCurrent - collision.half)
+                  : Math.max(candidate, collision.y + halfCurrent + collision.half);
               }
-              edge = yAnchor + half(views[anchor]);
-              for (const i of below) {
-                const center = Math.max(original[i], edge + 2 + half(views[i]));
-                target[i] = center;
-                edge = center + half(views[i]);
+              if (candidate - halfCurrent < 0 || candidate + halfCurrent > height) {
+                hide(i);
+                continue;
               }
-              // If the axis runs out of room, hide only the farthest labels first.
-              for (const i of [...above].reverse()) {
-                if (target[i] - half(views[i]) < 0) hide(i, -1);
-              }
-              for (const i of [...below].reverse()) {
-                if (target[i] + half(views[i]) > height) hide(i, 1);
-              }
+              target[i] = candidate;
+              occupied.push({ y: candidate, half: halfCurrent, index: i });
             }
           } else {
-            // Fallback without a REAL quote: stable top-to-bottom packing, no overlaps.
-            let edge = 0;
+            // Without a REAL quote, preserve the original coordinates unless
+            // two movable labels actually overlap; use edge-to-edge clearance.
+            const order = movable.map((item) => item.i).sort((a, b) => original[a] - original[b]);
             for (const i of order) {
-              const center = Math.max(original[i], edge + half(views[i]));
-              target[i] = center;
-              edge = center + half(views[i]) + 2;
-              if (center + half(views[i]) > height) hide(i, 1);
+              const halfCurrent = half(views[i]);
+              let candidate = original[i];
+              while (true) {
+                const collision = occupied.find((other) =>
+                  Math.abs(candidate - other.y) < halfCurrent + other.half);
+                if (!collision) break;
+                candidate = candidate < collision.y
+                  ? Math.min(candidate, collision.y - halfCurrent - collision.half)
+                  : Math.max(candidate, collision.y + halfCurrent + collision.half);
+              }
+              if (candidate - halfCurrent < 0 || candidate + halfCurrent > height) {
+                hide(i);
+                continue;
+              }
+              target[i] = candidate;
+              occupied.push({ y: candidate, half: halfCurrent, index: i });
             }
           }
           for (let i = 0; i < views.length; i++) {
@@ -297,14 +309,13 @@ jobs:
           }
           if (this.__axisCollisionDiagnosticCount === undefined) {
             this.__axisCollisionDiagnosticCount = 0;
-            console.warn('[AXIS_COLLISION_DOMINO] labels=' + views.length + ' realAnchors=' + anchors.length);
-          }`;
+            console.warn('[AXIS_COLLISION_REAL_PRIORITY] labels=' + views.length + ' realAnchors=' + anchors.length);
+          }`
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
             if (!next.includes('__axisLabelPriority')) throw new Error('REAL label marker injection missing in ' + name);
 
-            // ChartPanel retains Build130 alignLabels=false, so this guarded solver is not used to reposition REAL labels;
-            // is invoked by Lightweight Charts. Do not strip internal guards. 
+            // Keep REAL labels pinned while lower-priority labels move only on actual collision.
             fs.writeFileSync(file, next);
             patched++;
           }
