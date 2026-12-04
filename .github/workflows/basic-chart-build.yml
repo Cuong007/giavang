@@ -312,7 +312,7 @@ jobs:
           if (this.__axisCollisionDiagnosticCount === undefined) {
             this.__axisCollisionDiagnosticCount = 0;
             console.warn('[AXIS_COLLISION_REAL_PRIORITY_BOUNDED] labels=' + views.length + ' realAnchors=' + anchors.length);
-          }``;
+          }`;
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
             if (!next.includes('__axisLabelPriority')) throw new Error('REAL label marker injection missing in ' + name);
