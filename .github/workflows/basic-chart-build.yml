@@ -162,6 +162,13 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # Cache Gradle distributions and resolved Maven artifacts between APK builds.
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -336,6 +343,10 @@ jobs:
               env = os.environ.copy()
               for key, value in (step.get("env") or {}).items():
                   env[key] = str(value)
+              # Reduce parallel Maven fetch bursts that can trigger Maven Central HTTP 429.
+              if "Android APK" in name:
+                  command = command.replace("./gradlew testDebugUnitTest assembleDebug --no-daemon",
+                                            "./gradlew testDebugUnitTest assembleDebug --no-daemon --max-workers=2")
               max_attempts = 3 if "Android APK" in name else 1
               for attempt in range(1, max_attempts + 1):
                   try:
@@ -373,9 +384,16 @@ jobs:
                   except subprocess.CalledProcessError:
                       if attempt >= max_attempts:
                           raise
-                      delay = 60 * attempt
-                      print(f"Step failed (attempt {attempt}/{max_attempts}); retrying after {delay}s. "
-                            "This helps recover from transient Maven/Google repository HTTP 429/5xx errors.",
+                      failure_text = ((result.stdout or "") + "\\n" + (result.stderr or "")).lower()
+                      transient_repository_error = any(token in failure_text for token in
+                          ("429", "too many requests", "500", "502", "503", "504",
+                           "temporarily unavailable", "could not get resource"))
+                      if not transient_repository_error:
+                          print("Non-transient build failure; stopping retries immediately.", flush=True)
+                          raise
+                      delay = 30 * attempt
+                      print(f"Transient repository throttling detected (attempt {attempt}/{max_attempts}); "
+                            f"retrying after {delay}s. Gradle dependency cache is enabled.",
                             flush=True)
                       import time
                       time.sleep(delay)
