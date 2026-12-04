@@ -258,23 +258,34 @@ jobs:
             return { i, anchor: nearest, distance: anchors.length ? Math.abs(original[i] - original[nearest]) : Infinity,
               side: anchors.length && original[i] < original[nearest] ? -1 : 1 };
           }).sort((a, b) => a.distance - b.distance || original[a.i] - original[b.i] || a.i - b.i);
+          const resolve = (raw, side, halfCurrent) => {
+            const intervals = occupied.map((other) => ({
+              start: other.y - halfCurrent - other.half,
+              end: other.y + halfCurrent + other.half
+            })).sort((a, b) => a.start - b.start);
+            const merged = [];
+            for (const interval of intervals) {
+              const last = merged[merged.length - 1];
+              if (last && interval.start < last.end) last.end = Math.max(last.end, interval.end);
+              else merged.push({ start: interval.start, end: interval.end });
+            }
+            const collision = merged.find((interval) => raw > interval.start && raw < interval.end);
+            return collision ? (side < 0 ? collision.start : collision.end) : raw;
+          };
           const hide = (i) => { target[i] = height + 10000; };
           if (anchors.length) {
-            // REAL anchors are fixed. Labels are processed nearest-REAL first,
-            // independently of the pane midpoint; untouched labels keep raw Y.
+            // REAL anchors are fixed. Resolve one merged collision interval per
+            // label; no repeated shifting loops and no screen-midpoint split.
             for (const item of movable) {
               const i = item.i;
               const halfCurrent = half(views[i]);
-              let candidate = original[i];
-              while (true) {
-                const collision = occupied.find((other) =>
-                  Math.abs(candidate - other.y) < halfCurrent + other.half);
-                if (!collision) break;
-                candidate = item.side < 0
-                  ? Math.min(candidate, collision.y - halfCurrent - collision.half)
-                  : Math.max(candidate, collision.y + halfCurrent + collision.half);
-              }
-              if (candidate - halfCurrent < 0 || candidate + halfCurrent > height) {
+              const candidate = resolve(original[i], item.side, halfCurrent);
+              const crossesReal = anchors.some((anchor) =>
+                (original[i] < original[anchor] && candidate > original[anchor]) ||
+                (original[i] > original[anchor] && candidate < original[anchor]) ||
+                (item.side < 0 && candidate >= original[item.anchor]) ||
+                (item.side > 0 && candidate <= original[item.anchor]));
+              if (crossesReal || candidate - halfCurrent < 0 || candidate + halfCurrent > height) {
                 hide(i);
                 continue;
               }
@@ -282,20 +293,11 @@ jobs:
               occupied.push({ y: candidate, half: halfCurrent, index: i });
             }
           } else {
-            // Without a REAL quote, preserve the original coordinates unless
-            // two movable labels actually overlap; use edge-to-edge clearance.
+            // Without REAL, preserve raw coordinates and resolve only overlaps.
             const order = movable.map((item) => item.i).sort((a, b) => original[a] - original[b]);
             for (const i of order) {
               const halfCurrent = half(views[i]);
-              let candidate = original[i];
-              while (true) {
-                const collision = occupied.find((other) =>
-                  Math.abs(candidate - other.y) < halfCurrent + other.half);
-                if (!collision) break;
-                candidate = candidate < collision.y
-                  ? Math.min(candidate, collision.y - halfCurrent - collision.half)
-                  : Math.max(candidate, collision.y + halfCurrent + collision.half);
-              }
+              const candidate = resolve(original[i], 1, halfCurrent);
               if (candidate - halfCurrent < 0 || candidate + halfCurrent > height) {
                 hide(i);
                 continue;
@@ -309,8 +311,8 @@ jobs:
           }
           if (this.__axisCollisionDiagnosticCount === undefined) {
             this.__axisCollisionDiagnosticCount = 0;
-            console.warn('[AXIS_COLLISION_REAL_PRIORITY] labels=' + views.length + ' realAnchors=' + anchors.length);
-          }`;
+            console.warn('[AXIS_COLLISION_REAL_PRIORITY_BOUNDED] labels=' + views.length + ' realAnchors=' + anchors.length);
+          }``;
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
             if (!next.includes('__axisLabelPriority')) throw new Error('REAL label marker injection missing in ' + name);
