@@ -54,6 +54,7 @@ on:
           - fix/float-foreground-lifecycle-build202
           - perf/dnse-fast-scan-throttle-build204
           - fix/float-memory-pressure-build224
+          - v5-build239-independent
       source_commit:
         description: Exact private source commit (defaults to isolated V4.0 Build110 clone)
         required: false
@@ -236,45 +237,59 @@ jobs:
             const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
             const replacement = `const original = views.map((view) => view._internal_coordinate());
           const pinned = views.map((view) => view.__axisLabelPriority === true);
-          const half = (view) => Math.max(1, Math.floor(view._internal_height(rendererOptions) / 2));
+          const half = (view) => Math.max(1, Math.ceil(view._internal_height(rendererOptions) / 2));
           const height = this._private__size.height;
           const target = original.slice();
-          // Preserve the original price order. Never allow a movable label to cross a REAL anchor.
           const order = views.map((_, i) => i).sort((a, b) => original[a] - original[b]);
-          const gapFor = (i, j) => half(views[i]) + half(views[j]) + 2;
-          for (let i = 0; i < views.length; i++) {
-            if (!pinned[i]) target[i] = Math.max(half(views[i]), Math.min(height - half(views[i]), original[i]));
-          }
-          // Resolve adjacent collisions in original price order, moving both non-anchors outward.
-          for (let pass = 0; pass < views.length * 6 + 12; pass++) {
-            let changed = false;
-            for (let k = 0; k < order.length - 1; k++) {
-              const upper = order[k], lower = order[k + 1];
-              const gap = gapFor(upper, lower);
-              const deficit = gap - (target[lower] - target[upper]);
-              if (deficit <= 0) continue;
-              if (pinned[upper] && pinned[lower]) continue;
-              if (pinned[upper]) target[lower] += deficit;
-              else if (pinned[lower]) target[upper] -= deficit;
-              else { target[upper] -= deficit / 2; target[lower] += deficit / 2; }
-              changed = true;
+          const anchors = order.filter((i) => pinned[i]);
+          const gapFor = (a, b) => half(views[a]) + half(views[b]) + 2;
+          const hide = (i, direction) => { target[i] = direction < 0 ? -10000 : height + 10000; };
+          if (anchors.length) {
+            // Partition labels between REAL anchors. Each group packs outward from its nearest REAL.
+            for (let ai = 0; ai < anchors.length; ai++) {
+              const anchor = anchors[ai];
+              const yAnchor = original[anchor];
+              const lowerBound = ai === 0 ? -Infinity : (original[anchors[ai - 1]] + yAnchor) / 2;
+              const upperBound = ai === anchors.length - 1 ? Infinity : (yAnchor + original[anchors[ai + 1]]) / 2;
+              const group = order.filter((i) => !pinned[i] && original[i] > lowerBound && original[i] < upperBound);
+              const above = group.filter((i) => original[i] < yAnchor).sort((a, b) => original[b] - original[a]);
+              const below = group.filter((i) => original[i] > yAnchor).sort((a, b) => original[a] - original[b]);
+              let edge = yAnchor - half(views[anchor]);
+              for (const i of above) {
+                const center = Math.min(original[i], edge - 2 - half(views[i]));
+                target[i] = center;
+                edge = center - half(views[i]);
+              }
+              edge = yAnchor + half(views[anchor]);
+              for (const i of below) {
+                const center = Math.max(original[i], edge + 2 + half(views[i]));
+                target[i] = center;
+                edge = center + half(views[i]);
+              }
+              // If the axis runs out of room, hide only the farthest labels first.
+              for (const i of [...above].reverse()) {
+                if (target[i] - half(views[i]) < 0) hide(i, -1);
+              }
+              for (const i of [...below].reverse()) {
+                if (target[i] + half(views[i]) > height) hide(i, 1);
+              }
             }
-            // Keep all movable labels within the axis while anchors remain at their true coordinates.
-            for (let i = 0; i < views.length; i++) {
-              if (pinned[i]) { target[i] = original[i]; continue; }
-              const h = half(views[i]);
-              target[i] = Math.max(h, Math.min(height - h, target[i]));
+          } else {
+            // Fallback without a REAL quote: stable top-to-bottom packing, no overlaps.
+            let edge = 0;
+            for (const i of order) {
+              const center = Math.max(original[i], edge + half(views[i]));
+              target[i] = center;
+              edge = center + half(views[i]) + 2;
+              if (center + half(views[i]) > height) hide(i, 1);
             }
-            if (!changed) break;
           }
           for (let i = 0; i < views.length; i++) {
             views[i]._internal_setFixedCoordinate(pinned[i] ? original[i] : target[i]);
           }
-          // Runtime diagnostic: verify this pass actually sees labels and moves overlapping views.
           if (this.__axisCollisionDiagnosticCount === undefined) {
             this.__axisCollisionDiagnosticCount = 0;
-            console.warn('[AXIS_COLLISION] views=' + views.length + ' pinned=' + pinned.filter(Boolean).length +
-              ' types=' + views.map((v) => v.constructor && v.constructor.name || 'unknown').join(','));
+            console.warn('[AXIS_COLLISION_DOMINO] labels=' + views.length + ' realAnchors=' + anchors.length);
           }`;
             const next = source.replace(oldBlock, replacement);
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
@@ -375,7 +390,7 @@ jobs:
           apk_candidates.sort(key=lambda path: os.path.getmtime(path), reverse=True)
           selected = apk_candidates[0]
           source_branch = os.environ.get("SOURCE_BRANCH", "")
-          apk_name = "Basic_chart_4.0.apk" if source_branch == "v4.0-build110-independent" else ("Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "fix/float-memory-pressure-build224") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk")))
+          apk_name = "Basic_chart_V5.apk" if source_branch == "v5-build239-independent" else ("Basic_chart_4.0.apk" if source_branch == "v4.0-build110-independent" else ("Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "fix/float-memory-pressure-build224") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))))
           target = os.path.join("/tmp", apk_name)
           with open(selected, "rb") as src, open(target, "wb") as dst:
               dst.write(src.read())
@@ -400,7 +415,10 @@ jobs:
           VERSION="$(tr -d '[:space:]' < /tmp/basic-chart-source/BASIC_CHART_VERSION)"
           SOURCE_SHA="$(git -C /tmp/basic-chart-source rev-parse HEAD)"
           TAG="basic-chart-${SOURCE_BRANCH}-v${VERSION}-build${GITHUB_RUN_NUMBER}"
-          if [[ "$SOURCE_BRANCH" == "v4.0-build110-independent" ]]; then
+          if [[ "$SOURCE_BRANCH" == "v5-build239-independent" ]]; then
+            TITLE="Basic Chart V5 (clone Build239, independent) v${VERSION} (build ${GITHUB_RUN_NUMBER})"
+            APK_NAME="Basic_chart_V5.apk"
+          elif [[ "$SOURCE_BRANCH" == "v4.0-build110-independent" ]]; then
             TITLE="Basic Chart V4.0 (Build110 clone) v${VERSION} (build ${GITHUB_RUN_NUMBER})"
             APK_NAME="Basic_chart_4.0.apk"
           elif [[ "$SOURCE_BRANCH" == "basic-chart-v3" || "$SOURCE_BRANCH" == "perf/mobile-candle-context-coalesce-build200" || "$SOURCE_BRANCH" == "perf/dedupe-background-monitor-stop-build201" || "$SOURCE_BRANCH" == "fix/float-foreground-lifecycle-build202" || "$SOURCE_BRANCH" == "fix/float-memory-pressure-build224" ]]; then
