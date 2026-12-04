@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v5-build261-independent
-source_commit=8356a7cf566d4b9ad4bd9930318cea75c55ac318
-features=v5-clone-build261;independent-package-com-cuong007-basicchart-v5;tail-only-candle-volume-sync;periodic-30s-history-reconciliation;fvg-2s-coalesced-refresh;avoid-fvg-history-refetch-on-every-realtime-update;session-scoped-opening-background;current-session-only-background-extension;opening-price-line-extends-right;no-duplicate-opening-rectangles;real-centered-two-sided-domino-axis-labels;edge-to-edge-label-boxes-zero-extra-gap;nearest-label-first;no-overlap;hide-farthest-only-when-space-exhausted;preserve-build261-features;no-emulator
-rebuild_note=V5-edge-to-edge-labels-gradle-cache-retry-20261204
+source_commit=51b2ab3cf0fe7d9b12f22a36eb65024211d2aab3
+features=v5-clone-build261;independent-package-com-cuong007-basicchart-v5;tail-only-candle-volume-sync;periodic-30s-history-reconciliation;fvg-2s-coalesced-refresh;avoid-fvg-history-refetch-on-every-realtime-update;session-scoped-opening-background;current-session-only-background-extension;opening-price-line-extends-right;no-duplicate-opening-rectangles;real-priority-nearest-first;preserve-price-position-when-no-collision;move-only-on-actual-collision;edge-to-edge-label-boxes-zero-extra-gap;never-move-higher-priority-label;hide-farthest-only-when-space-exhausted;preserve-build261-features;no-emulator
+rebuild_note=V5-real-priority-collision-only-axis-label-layout-20261204
