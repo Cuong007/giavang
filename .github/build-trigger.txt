@@ -1,3 +1,3 @@
 source=Cuong007/viewchart@v5-build261-independent
-source_commit=c96e74299396ab04c87617de7ac95acfb469f716
-features=v5-clone-build261;independent-package-com-cuong007-basicchart-v5;tail-only-candle-volume-sync;periodic-30s-history-reconciliation;fvg-2s-coalesced-refresh;session-scoped-opening-background;current-session-only-background-extension;opening-price-line-extends-right;no-duplicate-opening-rectangles;real-centered-two-sided-domino-axis-labels;nearest-label-first;no-overlap;hide-farthest-only-when-space-exhausted;preserve-build261-features;no-emulator
+source_commit=6ef2f6e28f2d5140c348711dba1506a9d59ba33a
+features=v5-clone-build261;independent-package-com-cuong007-basicchart-v5;tail-only-candle-volume-sync;periodic-30s-history-reconciliation;fvg-2s-coalesced-refresh;avoid-fvg-history-refetch-on-every-realtime-update;session-scoped-opening-background;current-session-only-background-extension;opening-price-line-extends-right;no-duplicate-opening-rectangles;real-centered-two-sided-domino-axis-labels;nearest-label-first;no-overlap;hide-farthest-only-when-space-exhausted;preserve-build261-features;no-emulator
