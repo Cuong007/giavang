@@ -391,7 +391,7 @@ jobs:
           apk_candidates.sort(key=lambda path: os.path.getmtime(path), reverse=True)
           selected = apk_candidates[0]
           source_branch = os.environ.get("SOURCE_BRANCH", "")
-          apk_name = "Basic_chart_V5.apk" if source_branch == "v5-build239-independent" else ("Basic_chart_4.0.apk" if source_branch == "v4.0-build110-independent" else ("Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "fix/float-memory-pressure-build224") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))))
+          apk_name = "Basic_chart_V5.apk" if source_branch in ("v5-build239-independent", "v5-build261-independent") else ("Basic_chart_4.0.apk" if source_branch == "v4.0-build110-independent" else ("Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "fix/float-memory-pressure-build224") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))))
           target = os.path.join("/tmp", apk_name)
           with open(selected, "rb") as src, open(target, "wb") as dst:
               dst.write(src.read())
@@ -416,8 +416,11 @@ jobs:
           VERSION="$(tr -d '[:space:]' < /tmp/basic-chart-source/BASIC_CHART_VERSION)"
           SOURCE_SHA="$(git -C /tmp/basic-chart-source rev-parse HEAD)"
           TAG="basic-chart-${SOURCE_BRANCH}-v${VERSION}-build${GITHUB_RUN_NUMBER}"
-          if [[ "$SOURCE_BRANCH" == "v5-build239-independent" ]]; then
-            TITLE="Basic Chart V5 (clone Build239, independent) v${VERSION} (build ${GITHUB_RUN_NUMBER})"
+          if [[ "$SOURCE_BRANCH" == "v5-build261-independent" ]]; then
+            TITLE="Basic Chart V5 (clone Build261, independent) v${VERSION} (build ${GITHUB_RUN_NUMBER})"
+            APK_NAME="Basic_chart_V5.apk"
+          elif [[ "$SOURCE_BRANCH" == "v5-build239-independent" ]]; then
+            TITLE="Basic Chart V5 (legacy clone Build239) v${VERSION} (build ${GITHUB_RUN_NUMBER})"
             APK_NAME="Basic_chart_V5.apk"
           elif [[ "$SOURCE_BRANCH" == "v4.0-build110-independent" ]]; then
             TITLE="Basic Chart V4.0 (Build110 clone) v${VERSION} (build ${GITHUB_RUN_NUMBER})"
