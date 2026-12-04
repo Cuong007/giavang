@@ -251,8 +251,8 @@ jobs:
               const yAnchor = original[anchor];
               const lowerBound = ai === 0 ? -Infinity : (original[anchors[ai - 1]] + yAnchor) / 2;
               const upperBound = ai === anchors.length - 1 ? Infinity : (yAnchor + original[anchors[ai + 1]]) / 2;
-              const group = order.filter((i) => !pinned[i] && original[i] > lowerBound && original[i] < upperBound);
-              const above = group.filter((i) => original[i] < yAnchor).sort((a, b) => original[b] - original[a]);
+              const group = order.filter((i) => !pinned[i] && original[i] >= lowerBound && original[i] <= upperBound);
+              const above = group.filter((i) => original[i] <= yAnchor).sort((a, b) => original[b] - original[a]);
               const below = group.filter((i) => original[i] > yAnchor).sort((a, b) => original[a] - original[b]);
               let edge = yAnchor - half(views[anchor]);
               for (const i of above) {
