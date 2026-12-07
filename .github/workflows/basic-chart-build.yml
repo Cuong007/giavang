@@ -357,7 +357,7 @@ jobs:
               env = os.environ.copy()
               # Expose the immutable Actions run number to the Vite About dialog.
               env["VITE_APP_BUILD_NUMBER"] = os.environ.get("GITHUB_RUN_NUMBER", "unknown")
-              env["VITE_APP_VERSION"] = os.environ.get("BASIC_CHART_VERSION", "5.0.0")
+              env["VITE_APP_VERSION"] = os.environ.get("BASIC_CHART_VERSION", open("/tmp/basic-chart-source/BASIC_CHART_VERSION", encoding="utf-8").read().strip())
               for key, value in (step.get("env") or {}).items():
                   env[key] = str(value)
               # Reduce parallel Maven fetch bursts that can trigger Maven Central HTTP 429.
@@ -426,7 +426,7 @@ jobs:
           apk_candidates.sort(key=lambda path: os.path.getmtime(path), reverse=True)
           selected = apk_candidates[0]
           source_branch = os.environ.get("SOURCE_BRANCH", "")
-          apk_name = "Basic_chart_V5.apk" if source_branch in ("v5-build239-independent", "v5-build261-independent") else ("Basic_chart_4.0.apk" if source_branch == "v4.0-build110-independent" else ("Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "fix/float-memory-pressure-build224") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk"))))
+          apk_name = "Basic_chart_V6.apk" if source_branch == "v6-build261-independent" else ("Basic_chart_V5.apk" if source_branch in ("v5-build239-independent", "v5-build261-independent") else ("Basic_chart_4.0.apk" if source_branch == "v4.0-build110-independent" else ("Basic_chart_3.0.0.apk" if source_branch in ("basic-chart-v3", "perf/mobile-candle-context-coalesce-build200", "perf/dedupe-background-monitor-stop-build201", "fix/float-foreground-lifecycle-build202", "fix/float-memory-pressure-build224") else ("Basic_chart_2.2.0.apk" if source_branch == "basic-chart-v2.2.0" else ("Basic_chart_2.1.apk" if source_branch == "basic-chart-v2" else "Basic_chart.apk")))))
           target = os.path.join("/tmp", apk_name)
           with open(selected, "rb") as src, open(target, "wb") as dst:
               dst.write(src.read())
