@@ -342,7 +342,7 @@ jobs:
                       cmd += """
           # V6 identity: keep the native Java namespace at v2, but use a distinct Android package.
           sed -i "s/appId: 'com.cuong007.basicchart.v5'/appId: 'com.cuong007.basicchart.v6'/" capacitor.config.ts
-          sed -i 's/appName: "Basic Chart 5.0"/appName: "Basic Chart 6.0"/' capacitor.config.ts
+          sed -i "s/appName: 'Basic Chart 5.0'/appName: 'Basic Chart 6.0'/" capacitor.config.ts
           sed -i 's/applicationId "com.cuong007.basicchart.v5"/applicationId "com.cuong007.basicchart.v6"/' android/app/build.gradle
           sed -i 's/versionCode [0-9]*/versionCode 60000/' android/app/build.gradle
           sed -i 's/versionName "[^"]*"/versionName "6.0.0"/' android/app/build.gradle
