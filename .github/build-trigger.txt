@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=6c9639e8e90ef53f2f27eab0f104683d68869bbc
+source_commit=90240cf1977c9577bbbc54c2106e580eda239b4a
 features=v6-independent-package;hh-ll-zz-native-port;sr-pivot-high-low;sr-setting-tab;left-right-settings;persist-sr-settings
-rebuild_note=SR dialog generic key typing safety fix after initial SR integration
+rebuild_note=Refine SR plot offset and color transition behavior to match Pine series
