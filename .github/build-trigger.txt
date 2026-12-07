@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=bdfbecd3c18e6d73d3dec900531af910b01ccee6
+source_commit=5e7aa67975abefdea191933eab2c290dffff537c
 features=v6-independent-package;version-6.0.0;hh-ll-zz-native-port;hl-setting-toolbar;full-original-settings;persist-hl-settings
-rebuild_note=Include-ChartPanel-props-and-rebuild-native-HH-LL-ZZ
+rebuild_note=Preserve-HH-LL-ZZ-source-files-through-clean-upstream-import
