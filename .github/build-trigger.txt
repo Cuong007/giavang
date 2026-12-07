@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v5-build261-independent
-source_commit=de8eaba68635d7c5a2e71812882e3289085e8de3
-features=v5-clone-build261;independent-package-com-cuong007-basicchart-v5;tail-only-candle-volume-sync;periodic-30s-history-reconciliation;fvg-2s-coalesced-refresh;dnse-vn30f1m-10s-tail-poll;dnse-history-cache-and-overlap-merge;rank-analyze-only-on-completed-tail-change;itick-60s-scan-and-rest-quota-unchanged;rank-fetch-and-analysis-timing;real-priority-nearest-first;renderer-rounded-axis-label-box-height;protect-real-labels-intersecting-pane-edges;preserve-build261-features;no-emulator
-rebuild_note=V5-DNSE-VN30F1M-low-load-rank-poll-and-REAL-axis-label-protection-20261207
+source_commit=f9c3098cdf93b34fbd011e935e67a724cbb49c3c
+features=v5-clone-build261;independent-package-com-cuong007-basicchart-v5;dnse-vn30f1m-rank-same-full-history-analysis-as-itick;dnse-10s-scan;itick-60s-scan-and-rest-quota-unchanged;dnse-1501-bar-bounded-history;delayed-candle-detection-no-three-bar-fingerprint-skip;build191-font-derived-axis-label-box;build191-2px-breathing-room;real-priority-nearest-first;preserve-build261-features;no-emulator
+rebuild_note=V5-align-DNSE-Rank-analysis-with-iTick-and-restore-Build191-axis-label-metrics-20261207
