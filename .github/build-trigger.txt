@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v5-build261-independent
-source_commit=f9c3098cdf93b34fbd011e935e67a724cbb49c3c
-features=v5-clone-build261;independent-package-com-cuong007-basicchart-v5;dnse-vn30f1m-rank-same-full-history-analysis-as-itick;dnse-10s-scan;itick-60s-scan-and-rest-quota-unchanged;dnse-1501-bar-bounded-history;delayed-candle-detection-no-three-bar-fingerprint-skip;build191-font-derived-axis-label-box;build191-2px-breathing-room;real-priority-nearest-first;preserve-build261-features;no-emulator
-rebuild_note=V5-align-DNSE-Rank-analysis-with-iTick-and-restore-Build191-axis-label-metrics-20261207
+source_commit=988f5831b0c63028b8867367e35f221e61820181
+features=v5-build261;trading-rule-overlay-persistent-rich-editor;rule-size-background-opacity-settings;app-info-version-and-build-number;tradingview-attribution-moved-to-app-info;timeframes-2m-3m-added-4h-1w-removed;dnse-2m-3m-aggregation;itick-2m-3m-from-bounded-1m-aggregation;no-emulator
+rebuild_note=V5-Rule-overlay-app-info-dynamic-build-number-and-2m-3m-timeframes-20261207
