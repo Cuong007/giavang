@@ -357,7 +357,7 @@ jobs:
               env = os.environ.copy()
               # Expose the immutable Actions run number to the Vite About dialog.
               env["VITE_APP_BUILD_NUMBER"] = os.environ.get("GITHUB_RUN_NUMBER", "unknown")
-              env["VITE_APP_VERSION"] = os.environ.get("BASIC_CHART_VERSION", open("/tmp/basic-chart-source/BASIC_CHART_VERSION", encoding="utf-8").read().strip())
+              # Read the app version before recipe steps can replace the source tree.\n              source_version_file = "/tmp/basic-chart-source/BASIC_CHART_VERSION"\n              source_version = open(source_version_file, encoding="utf-8").read().strip() if os.path.isfile(source_version_file) else "6.0.0"\n              env["VITE_APP_VERSION"] = os.environ.get("BASIC_CHART_VERSION") or source_version
               for key, value in (step.get("env") or {}).items():
                   env[key] = str(value)
               # Reduce parallel Maven fetch bursts that can trigger Maven Central HTTP 429.
