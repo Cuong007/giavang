@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=70f0400e280f279050195d900f6f7470668a3659
+source_commit=8d5721813462bd32f62fd3f939ce80f4dc84a4a9
 features=v6-independent-package;version-6.0.0;hh-ll-zz-native-port;hl-setting-toolbar;full-original-settings;persist-hl-settings
-rebuild_note=Exact Pine HH-LL ZZ pivot port, default close source, and pass settings prop to chart
+rebuild_note=Remove unused symbol from Pine-faithful HH-LL ZZ implementation
