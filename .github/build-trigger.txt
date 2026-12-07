@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
 source_commit=bf1b3b2c4adfe64fd054ac49653849a0e30f71e4
-features=v6-independent-package;version-6.0.0;distinct-v6-release-name;apk-name-Basic_chart_V6.apk
-rebuild_note=Fix-runner-version-capture-before-source-restore
+features=v6-independent-package;version-6.0.0;distinct-v6-release-name;apk-name-Basic_chart_V6.apk;android-applicationId-com.cuong007.basicchart.v6
+rebuild_note=Fix-V6-runner-package-identity-and-version-read
