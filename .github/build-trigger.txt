@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=c104cd179bf0a43a32d316953be94ad4cc06bac6
-features=v6-independent-package;version-6.0.0;hh-ll-zz-native-port;hl-setting-toolbar;full-original-settings;persist-hl-settings
-rebuild_note=Fix HH-LL ZZ TypeScript unused variable after CI typecheck failure
+source_commit=fd80d83273c96d7f8108d5e24518c5891579a3e3
+features=v6-independent-package;hh-ll-zz-native-port;sr-pivot-high-low;sr-setting-tab;left-right-settings;persist-sr-settings
+rebuild_note=Add Pine Support and Resistance pivot indicator with independent SR Setting tab; preserve SR sources through clean-source import
