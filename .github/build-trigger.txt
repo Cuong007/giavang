@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=d5ee0c15d0b493d96f4df28b14c358610b886101
+source_commit=03cac783cfcc20eb35690e8d51db478a29f5dcfa
 features=v6-independent-package;version-6.0.0;hh-ll-zz-native-port;hl-setting-toolbar;full-original-settings;persist-hl-settings
-rebuild_note=Fix invalid literal newline escapes in BasicChartPage.tsx
+rebuild_note=Fix strict TypeScript errors in HH-LL ZZ primitive
