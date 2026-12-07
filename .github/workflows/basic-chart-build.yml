@@ -354,6 +354,9 @@ jobs:
                   continue
               print(f"\n========== PRIVATE BUILD STEP: {name} ==========", flush=True)
               env = os.environ.copy()
+              # Expose the immutable Actions run number to the Vite About dialog.
+              env["VITE_APP_BUILD_NUMBER"] = os.environ.get("GITHUB_RUN_NUMBER", "unknown")
+              env["VITE_APP_VERSION"] = os.environ.get("BASIC_CHART_VERSION", "5.0.0")
               for key, value in (step.get("env") or {}).items():
                   env[key] = str(value)
               # Reduce parallel Maven fetch bursts that can trigger Maven Central HTTP 429.
