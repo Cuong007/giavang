@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=7f13f67bdfec4806ddcfd7caf8dfe5ba922d3494
+source_commit=0caf09206b08797dc1179f1d8238597ad2d6543b
 features=v6-independent-package;version-6.0.0;hh-ll-zz-native-port;hl-setting-toolbar;full-original-settings;persist-hl-settings
-rebuild_note=Fix remaining HH-LL ZZ pivot syntax newline
+rebuild_note=Fix HH-LL ZZ renderData newline syntax
