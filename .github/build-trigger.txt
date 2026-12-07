@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=efce0a91c83aa765930a610f9c5eccc6bb248984
-features=v6-clone-of-v5-build261;independent-package-com.cuong007.basicchart.v6;app-label-basic-chart-6.0;version-6.0.0;no-emulator
-rebuild_note=Create-independent-V6-for-side-by-side-comparison-20261207
+source_commit=bf1b3b2c4adfe64fd054ac49653849a0e30f71e4
+features=v6-independent-package;version-6.0.0;distinct-v6-release-name;apk-name-Basic_chart_V6.apk
+rebuild_note=Correct-V6-version-metadata-and-release-label
