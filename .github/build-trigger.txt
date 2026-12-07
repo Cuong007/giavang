@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=bf1b3b2c4adfe64fd054ac49653849a0e30f71e4
-features=v6-independent-package;version-6.0.0;distinct-v6-release-name;apk-name-Basic_chart_V6.apk;android-applicationId-com.cuong007.basicchart.v6
-rebuild_note=Fix-V6-runner-package-identity-and-version-read
+source_commit=b13be343914c57dfabb13bf5ebb111f1167ef6b2
+features=v6-independent-package;version-6.0.0;hh-ll-zz-native-port;hl-setting-toolbar;full-original-settings;persist-hl-settings
+rebuild_note=Build-HH-LL-ZZ-native-indicator-and-retain-all-input-controls
