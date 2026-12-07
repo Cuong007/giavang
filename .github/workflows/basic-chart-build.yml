@@ -56,6 +56,7 @@ on:
           - fix/float-memory-pressure-build224
           - v5-build239-independent
           - v5-build261-independent
+          - v6-build261-independent
       source_commit:
         description: Exact private source commit (defaults to isolated V4.0 Build110 clone)
         required: false
