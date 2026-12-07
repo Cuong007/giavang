@@ -451,7 +451,10 @@ jobs:
           VERSION="$(tr -d '[:space:]' < /tmp/basic-chart-source/BASIC_CHART_VERSION)"
           SOURCE_SHA="$(git -C /tmp/basic-chart-source rev-parse HEAD)"
           TAG="basic-chart-${SOURCE_BRANCH}-v${VERSION}-build${GITHUB_RUN_NUMBER}"
-          if [[ "$SOURCE_BRANCH" == "v5-build261-independent" ]]; then
+          if [[ "$SOURCE_BRANCH" == "v6-build261-independent" ]]; then
+            TITLE="Basic Chart V6 (independent clone of Build261) v${VERSION} (build ${GITHUB_RUN_NUMBER})"
+            APK_NAME="Basic_chart_V6.apk"
+          elif [[ "$SOURCE_BRANCH" == "v5-build261-independent" ]]; then
             TITLE="Basic Chart V5 (clone Build261, independent) v${VERSION} (build ${GITHUB_RUN_NUMBER})"
             APK_NAME="Basic_chart_V5.apk"
           elif [[ "$SOURCE_BRANCH" == "v5-build239-independent" ]]; then
