@@ -337,6 +337,20 @@ jobs:
                   # Remove only the post-Build130 optional crypto-region assertion; it is not in the pinned baseline.
                   cmd = "\n".join(line for line in cmd.splitlines()
                                     if not ("grep -q" in line and "region.isEmpty())" in line))
+                  # V6 must have its own Android install identity; the upstream recipe hardcodes V5.
+                  if os.environ.get("SOURCE_BRANCH") == "v6-build261-independent":
+                      cmd += """
+          # V6 identity: keep the native Java namespace at v2, but use a distinct Android package.
+          sed -i "s/appId: 'com.cuong007.basicchart.v5'/appId: 'com.cuong007.basicchart.v6'/" capacitor.config.ts
+          sed -i 's/appName: "Basic Chart 5.0"/appName: "Basic Chart 6.0"/' capacitor.config.ts
+          sed -i 's/applicationId "com.cuong007.basicchart.v5"/applicationId "com.cuong007.basicchart.v6"/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]*/versionCode 60000/' android/app/build.gradle
+          sed -i 's/versionName "[^"]*"/versionName "6.0.0"/' android/app/build.gradle
+          grep -q "com.cuong007.basicchart.v6" capacitor.config.ts
+          grep -q 'applicationId "com.cuong007.basicchart.v6"' android/app/build.gradle
+          grep -q 'versionCode 60000' android/app/build.gradle
+          grep -q 'versionName "6.0.0"' android/app/build.gradle
+          """
                   # Inject the custom patch immediately after npm ci; leave all other shell steps intact.
                   step["run"] = cmd.replace("npm ci", "npm ci\n" + patch_script, 1)
 
