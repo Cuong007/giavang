@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v5-build261-independent
-source_commit=988f5831b0c63028b8867367e35f221e61820181
+source_commit=022865cd58573f37bd9ee4e671b9c422134c78fa
 features=v5-build261;trading-rule-overlay-persistent-rich-editor;rule-size-background-opacity-settings;app-info-version-and-build-number;tradingview-attribution-moved-to-app-info;timeframes-2m-3m-added-4h-1w-removed;dnse-2m-3m-aggregation;itick-2m-3m-from-bounded-1m-aggregation;no-emulator
 rebuild_note=V5-Rule-overlay-app-info-dynamic-build-number-and-2m-3m-timeframes-20261207
