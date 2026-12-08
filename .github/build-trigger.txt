@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=2291dce144f414dd75e4169d1331bda4904d7c63
-features=v6-independent-package;open-background-cached-1500-bars;daily-fibo-conditional-dash;daily-level-price-labels;unbounded-label-offset-size
-rebuild_note=Apply dotted/solid state to terminal daily Fibo segment as well; rerun full tests and APK build
+source_commit=23fd22ed47266ae3164e9082ddabe942cc2de360
+features=v6-independent-package;open-background-cached-1500-bars;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels
+rebuild_note=Style each daily Fibo segment independently using that candle close; format H/L/0.5/0.786 labels with parenthesized prices; run tests and build APK
