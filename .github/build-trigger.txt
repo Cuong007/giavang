@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=90240cf1977c9577bbbc54c2106e580eda239b4a
-features=v6-independent-package;hh-ll-zz-native-port;sr-pivot-high-low;sr-setting-tab;left-right-settings;persist-sr-settings
-rebuild_note=Refine SR plot offset and color transition behavior to match Pine series
+source_commit=5fa9f3bfcc397eda0c2a48ef7700853c186f7574
+features=v6-independent-package;open-background-cached-1500-bars;daily-fibo-conditional-dash;daily-level-price-labels;unbounded-label-offset-size
+rebuild_note=Optimize open-price background as a fixed cached 1500-bar session overlay; add current daily Fibo 0.5/0.786 line styles and four right-side price labels with user-configurable offset and font size; add regression tests
