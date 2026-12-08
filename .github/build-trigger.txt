@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=32ee3904d8ac499be902a7568d57966a728c6cb4
+source_commit=2291dce144f414dd75e4169d1331bda4904d7c63
 features=v6-independent-package;open-background-cached-1500-bars;daily-fibo-conditional-dash;daily-level-price-labels;unbounded-label-offset-size
-rebuild_note=Fix regression test color collision; rerun full tests and Android APK build for cached open background and daily Fibo labels
+rebuild_note=Apply dotted/solid state to terminal daily Fibo segment as well; rerun full tests and APK build
