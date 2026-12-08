@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=dc06d8e2dce725e4ef234990900b64d391670c2d
+source_commit=f3503e1b5f3d3499745c2b1442b56fb58e6c43e1
 features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity
-rebuild_note=Add independent vertical and horizontal crosshair line width (1-5px) and opacity (10-100%) controls under Chart Settings > Font; persist preferences and apply live; run tests and build APK
+rebuild_note=Fix TypeScript errors from Build 301: guard RegExp match capture against undefined and use supported Lightweight Charts LineWidth enum; constrain width setting to 1-4px; run typecheck/tests/build and publish APK
