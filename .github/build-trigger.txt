@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=5fa9f3bfcc397eda0c2a48ef7700853c186f7574
+source_commit=32ee3904d8ac499be902a7568d57966a728c6cb4
 features=v6-independent-package;open-background-cached-1500-bars;daily-fibo-conditional-dash;daily-level-price-labels;unbounded-label-offset-size
-rebuild_note=Optimize open-price background as a fixed cached 1500-bar session overlay; add current daily Fibo 0.5/0.786 line styles and four right-side price labels with user-configurable offset and font size; add regression tests
+rebuild_note=Fix regression test color collision; rerun full tests and Android APK build for cached open background and daily Fibo labels
