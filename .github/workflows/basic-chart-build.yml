@@ -244,7 +244,7 @@ jobs:
 
             const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
             const replacement = `const original = views.map((view) => view.coordinate());
-          const pinned = views.map((view) => view.__axisLabelPriority === 0);
+          const priority = (view) => Number.isFinite(view.__axisLabelPriority) ? view.__axisLabelPriority : 2;\n          const pinned = views.map((view) => priority(view) === 0);
           const half = (view) => Math.max(1, Math.ceil(view.height(rendererOptions) / 2));
           const height = this._private__size.height;
           const target = original.slice();
@@ -258,7 +258,7 @@ jobs:
             }
             return { i, anchor: nearest, distance: anchors.length ? Math.abs(original[i] - original[nearest]) : Infinity,
               side: anchors.length && original[i] < original[nearest] ? -1 : 1 };
-          }).sort((a, b) => views[a.i].__axisLabelPriority - views[b.i].__axisLabelPriority || a.distance - b.distance || original[a.i] - original[b.i] || a.i - b.i);
+          }).sort((a, b) => priority(views[a.i]) - priority(views[b.i]) || a.distance - b.distance || original[a.i] - original[b.i] || a.i - b.i);
           const resolve = (raw, side, halfCurrent) => {
             const intervals = occupied.map((other) => ({
               start: other.y - halfCurrent - other.half,
@@ -295,7 +295,7 @@ jobs:
             }
           } else {
             // Without REAL, preserve raw coordinates and resolve only overlaps.
-            const order = movable.map((item) => item.i).sort((a, b) => views[a].__axisLabelPriority - views[b].__axisLabelPriority || original[a] - original[b] || a - b);
+            const order = movable.map((item) => item.i).sort((a, b) => priority(views[a]) - priority(views[b]) || original[a] - original[b] || a - b);
             for (const i of order) {
               const halfCurrent = half(views[i]);
               const candidate = resolve(original[i], 1, halfCurrent);
