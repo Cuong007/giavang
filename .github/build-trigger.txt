@@ -1,5 +1,5 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=1781e6f74b6fbb813d5cfe0f86823a1ab773b2e6
+source_commit=6a24ebf6eaa74d3e345d4132174d4790900685b3
 features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity;full-day-HL-Fibo-price-scale-labels-toggle
 rebuild_note=Add independent toggle in the 4 full-day H/L and Fibo settings to display the current H, L, 0.5 and 0.786 values as colored price-scale labels. Create axis-label-only price lines and clean them up on config/series changes. Run typecheck, tests and APK build; publish verified APK.
 features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity;full-day-HL-Fibo-price-scale-labels-toggle;REAL-first-axis-label-priority;all-day-HL-Fibo-second-priority;generic-axis-labels-third-priority
@@ -26,3 +26,6 @@ rebuild_note=Add a separate color picker for the text inside the shared price-sc
 rebuild_note=Fix build321 TypeScript mismatch: ChartPanel daily H/L/Fibo callback now carries textColor through retained state and DrawingToolsManager. Re-run typecheck, tests, Android APK build and publish; fix any further CI failures.
 features=parentheses-only-daily-hlfibo-price-scale-labels
 rebuild_note=Remove H, L, 0.5 and 0.786 text from current-day full-day H/L/Fibo price-scale labels while retaining parentheses around the formatted price so these four levels remain visually distinguishable. Preserve configured text/background colors and label priorities. Run typecheck, tests and APK build; fix any CI failure and publish verified APK.
+
+features=tradingview-style-multi-point-path-drawing-high-low-magnet-floating-launcher
+rebuild_note=Add a native multi-point Path drawing tool to Basic Chart V6. Render connected line segments with live preview, High/Low-only candle magnet within 14 px, editable individual anchor handles, whole-path drag, persistent drawing data, draggable floating Path launcher with saved position, and finish by double-tap/double-click or toggling the floating button. Include Path in drawing rail. Run typecheck/tests and Android APK build; fix all CI failures and publish verified APK.
