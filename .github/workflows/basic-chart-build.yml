@@ -247,10 +247,12 @@ jobs:
               throw new Error('Price-axis tick label draw call not found inside _drawTickMarks in ' + name);
             }
             const tickObject = tickTextMatch[2];
-            const tickTextReplacement = \`const protectedAxisViews = this._backLabels().filter((view) =>
-              view.isAxisLabelVisible() && Number.isFinite(view.__axisLabelPriority) && view.__axisLabelPriority <= 1);
-            if (!protectedAxisViews.some((view) =>
-              Math.abs(\${tickObject}.coord - view.getFixedCoordinate()) < Math.max(8, view.height(rendererOptions, true) / 2 + 7))) \${tickTextMatch[0]}\`;
+            const tickTextReplacement =
+              "const protectedAxisViews = this._backLabels().filter((view) =>\n" +
+              "  view.isAxisLabelVisible() && Number.isFinite(view.__axisLabelPriority) && view.__axisLabelPriority <= 1);\n" +
+              "if (!protectedAxisViews.some((view) =>\n" +
+              "  Math.abs(" + tickObject + ".coord - view.getFixedCoordinate()) < Math.max(8, view.height(rendererOptions, true) / 2 + 7))) " +
+              tickTextMatch[0];
             const drawOffset = source.indexOf(tickTextMatch[0], drawMethodStart);
             source = source.slice(0, drawOffset) + tickTextReplacement + source.slice(drawOffset + tickTextMatch[0].length);
 
