@@ -1,5 +1,5 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=990bd3143b95bf32a526bc3f9578104908fa0fd6
+source_commit=bef9f791b6b55de88078a33c922032f67be4ddee
 features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity;full-day-HL-Fibo-price-scale-labels-toggle
 rebuild_note=Add independent toggle in the 4 full-day H/L and Fibo settings to display the current H, L, 0.5 and 0.786 values as colored price-scale labels. Create axis-label-only price lines and clean them up on config/series changes. Run typecheck, tests and APK build; publish verified APK.
 features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity;full-day-HL-Fibo-price-scale-labels-toggle;REAL-first-axis-label-priority;all-day-HL-Fibo-second-priority;generic-axis-labels-third-priority
@@ -29,3 +29,6 @@ rebuild_note=Remove H, L, 0.5 and 0.786 text from current-day full-day H/L/Fibo 
 
 features=tradingview-style-multi-point-path-drawing-high-low-magnet-floating-launcher
 rebuild_note=Add a native multi-point Path drawing tool to Basic Chart V6. Render connected line segments with live preview, High/Low-only candle magnet within 14 px, editable individual anchor handles, whole-path drag, persistent drawing data, draggable floating Path launcher with saved position, and finish by double-tap/double-click or toggling the floating button. Include Path in drawing rail. Run typecheck/tests and Android APK build; fix all CI failures and publish verified APK.
+
+features=transient-candle-range-high-low-cursor-axis-labels
+rebuild_note=Add transient Candle Range tool with a cursor-following anchor dot; when hovering a candle, draw High and Low guides from that candle to the right price scale and show H/L price labels. Integrate H/L labels as priority tier 3 after REAL and full-day H/L/Fibo, ahead of ordinary drawing labels. Add a separate draggable floating launcher with persisted position. The tool is hover-only and must not persist drawings. Run typecheck and tests, build Android APK, fix every CI failure and republish.
