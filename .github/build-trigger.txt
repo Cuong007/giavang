@@ -7,3 +7,4 @@ rebuild_note=Update custom Lightweight Charts axis collision solver: REAL Bid/As
 rebuild_note=Fix workflow patch script quoting; apply explicit REAL=0, all-day H/L/Fibo=1, generic=2 axis label stacking tiers; run checks and publish verified APK.
 rebuild_note=Build306 screenshot confirms Fibo 0.5 still overlaps ASK. Root cause: numeric axis priority 0 was compared to boolean true, so REAL anchors were never pinned. Fixed pinned detection to priority===0; rebuild and verify APK.
 rebuild_note=Build307: apply numeric REAL priority check (priority===0); Build306 log used stale boolean comparison and screenshot confirmed overlap. Build, test and publish a fresh APK.
+rebuild_note=Fix axis label solver runtime API mismatch: use PriceAxisView.coordinate(), height(rendererOptions), and setRenderCoordinate() instead of nonexistent internal methods. Keep REAL Bid/Ask pinned, all-day H/L/Fibo second, generic labels third. Build and publish a fresh V6 APK.
