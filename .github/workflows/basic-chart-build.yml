@@ -220,6 +220,14 @@ jobs:
           import fs from 'node:fs';
           import path from 'node:path';
           const root = 'node_modules/lightweight-charts/dist';
+          const packagePath = path.join(root, '..', 'package.json');
+          const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+          if (!packageJson.exports?.['.']?.production) throw new Error('lightweight-charts production export map not found');
+          packageJson.exports['.'].production.import = './dist/lightweight-charts.development.mjs';
+          packageJson.exports['.'].default.import = './dist/lightweight-charts.development.mjs';
+          packageJson.module = './dist/lightweight-charts.development.mjs';
+          fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2));
+          console.log('Vite production import redirected to patched lightweight-charts development bundle.');
           const files = fs.readdirSync(root).filter((name) => name.endsWith('.js') || name.endsWith('.mjs'));
           let patched = 0;
           for (const name of files) {
@@ -236,27 +244,22 @@ jobs:
             // axis labels win; only the colliding tick text is suppressed.
             // Match the actual tick-label draw call inside _drawTickMarks, allowing
             // the bundler to rename local variables in the published development bundle.
-            const drawMethodStart = source.lastIndexOf('_drawTickMarks(');
-            const drawMethodEnd = source.indexOf('_alignLabels(', drawMethodStart);
-            if (drawMethodStart < 0 || drawMethodEnd <= drawMethodStart) {
-              const hits = [...source.matchAll(/fillText/g)].slice(0, 25).map((m) => source.slice(Math.max(0, m.index - 220), m.index + 420));
-              const recalcAt = source.indexOf('recalculateOverlapping(bottom');
-              console.error('AXIS_TICK_DIAGNOSTIC=' + JSON.stringify({drawMethodStart,drawMethodEnd,fillTextContexts:hits,recalcContext:source.slice(Math.max(0,recalcAt-1200),recalcAt+1800)}));
-              throw new Error('PriceAxisWidget tick method boundaries not found in ' + name);
-            }
+            const drawMethodStart = source.lastIndexOf('_private__drawTickMarks(');
+            const drawMethodEnd = source.indexOf('_private__alignLabels(', drawMethodStart);
+            if (drawMethodStart < 0 || drawMethodEnd <= drawMethodStart) throw new Error('Compiled PriceAxisWidget tick method boundaries not found in ' + name);
             const drawMethod = source.slice(drawMethodStart, drawMethodEnd);
-            const tickTextPattern = /([A-Za-z_$][\w$]*)\.fillText\(\s*([A-Za-z_$][\w$]*)\.label\s*,\s*([A-Za-z_$][\w$]*)\s*,\s*\2\.coord\s*\+\s*([A-Za-z_$][\w$]*)\[i\]\s*\)\s*;?/;
+            const tickTextPattern = /([A-Za-z_$][\w$]*)\.fillText\(\s*([A-Za-z_$][\w$]*)\._internal_label\s*,\s*([A-Za-z_$][\w$]*)\s*,\s*\2\._internal_coord\s*\+\s*([A-Za-z_$][\w$]*)\[i\]\s*\)\s*;?/;
             const tickTextMatch = drawMethod.match(tickTextPattern);
             if (!tickTextMatch) {
-              console.error('TICK_METHOD_SNIPPET=' + drawMethod.slice(0, 7000));
-              throw new Error('Price-axis tick label draw call not found inside _drawTickMarks in ' + name);
+              console.error('COMPILED_TICK_METHOD=' + drawMethod.slice(0, 5000));
+              throw new Error('Compiled price-axis tick text call not found in ' + name);
             }
             const tickObject = tickTextMatch[2];
             const tickTextReplacement =
-              "const protectedAxisViews = this._backLabels().filter((view) =>\n" +
-              "  view.isAxisLabelVisible() && Number.isFinite(view.__axisLabelPriority) && view.__axisLabelPriority <= 1);\n" +
+              "const protectedAxisViews = this._private__backLabels().filter((view) =>\n" +
+              "  view._internal_isAxisLabelVisible() && Number.isFinite(view.__axisLabelPriority) && view.__axisLabelPriority <= 1);\n" +
               "if (!protectedAxisViews.some((view) =>\n" +
-              "  Math.abs(" + tickObject + ".coord - view.getFixedCoordinate()) < Math.max(8, view.height(rendererOptions, true) / 2 + 7))) " +
+              "  Math.abs(" + tickObject + "._internal_coord - view._internal_getFixedCoordinate()) < Math.max(8, view._internal_height(rendererOptions, true) / 2 + 7))) " +
               tickTextMatch[0];
             const drawOffset = source.indexOf(tickTextMatch[0], drawMethodStart);
             source = source.slice(0, drawOffset) + tickTextReplacement + source.slice(drawOffset + tickTextMatch[0].length);
@@ -274,9 +277,9 @@ jobs:
 
 
             const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
-            const replacement = `const original = views.map((view) => view.coordinate());
+            const replacement = `const original = views.map((view) => view._internal_coordinate());
           const priority = (view) => Number.isFinite(view.__axisLabelPriority) ? view.__axisLabelPriority : 2;\n          const pinned = views.map((view) => priority(view) === 0);
-          const half = (view) => Math.max(1, Math.ceil(view.height(rendererOptions) / 2));
+          const half = (view) => Math.max(1, Math.ceil(view._internal_height(rendererOptions) / 2));
           const height = this._private__size.height;
           const target = original.slice();
           const anchors = views.map((_, i) => i).filter((i) => pinned[i])
@@ -339,7 +342,7 @@ jobs:
             }
           }
           for (let i = 0; i < views.length; i++) {
-            views[i].setRenderCoordinate(pinned[i] ? original[i] : target[i]);
+            views[i]._internal_setFixedCoordinate(pinned[i] ? original[i] : target[i]);
           }
           if (this.__axisCollisionDiagnosticCount === undefined) {
             this.__axisCollisionDiagnosticCount = 0;
