@@ -200,8 +200,8 @@ jobs:
           steps = workflow["jobs"]["build"]["steps"]
 
           # Build130 ChartPanel baseline; new drawing-label collision solver comes from pinned source commit.
-          # Pin only the live REAL Bid/Ask price lines. VWAP is movable and must yield to REAL.
-          # Attach priority metadata from the actual PriceLine title; axis text is numeric only.
+          # Priority tiers: REAL Bid/Ask (0), all-day H/L/Fibo (1), other price labels (2).
+          # The all-day tier is placed before generic labels and cannot be displaced by them.
           patch_script = r"""
           # Enable the library overlap pass; Build130 alignLabels:false is restored; do not let the native overlap pass move REAL labels.
           python - <<'PY'
@@ -229,7 +229,8 @@ jobs:
 
             const titleAnchor = "const showPaneLabel = options.title !== '';"; 
             if (!source.includes(titleAnchor)) throw new Error('PriceLine title anchor not found in bundle ' + name);
-            source = source.replace(titleAnchor, titleAnchor + "\n        this.__axisLabelPriority = /^(?:Bid|Ask)$/i.test((options.title || '').trim());");
+            source = source.replace(titleAnchor, titleAnchor + "\n        const axisTitle = (options.title || '').trim();
+        this.__axisLabelPriority = /^(?:Bid|Ask)$/i.test(axisTitle) ? 0 : /^(?:H|L|0\\.5|0\\.786)$/i.test(axisTitle) ? 1 : 2;");
             // Replace the built-in midpoint-based split entirely; custom solver uses REAL anchors only.
             const alignGuard = /if\s*\(!options\.alignLabels\)\s*\{\s*return;\s*\}/;
             const simpleAlignGuard = /if\s*\(!options\.alignLabels\)\s*return;/;
@@ -258,7 +259,7 @@ jobs:
             }
             return { i, anchor: nearest, distance: anchors.length ? Math.abs(original[i] - original[nearest]) : Infinity,
               side: anchors.length && original[i] < original[nearest] ? -1 : 1 };
-          }).sort((a, b) => a.distance - b.distance || original[a.i] - original[b.i] || a.i - b.i);
+          }).sort((a, b) => views[a.i].__axisLabelPriority - views[b.i].__axisLabelPriority || a.distance - b.distance || original[a.i] - original[b.i] || a.i - b.i);
           const resolve = (raw, side, halfCurrent) => {
             const intervals = occupied.map((other) => ({
               start: other.y - halfCurrent - other.half,
@@ -295,7 +296,7 @@ jobs:
             }
           } else {
             // Without REAL, preserve raw coordinates and resolve only overlaps.
-            const order = movable.map((item) => item.i).sort((a, b) => original[a] - original[b]);
+            const order = movable.map((item) => item.i).sort((a, b) => views[a].__axisLabelPriority - views[b].__axisLabelPriority || original[a] - original[b] || a - b);
             for (const i of order) {
               const halfCurrent = half(views[i]);
               const candidate = resolve(original[i], 1, halfCurrent);
@@ -324,7 +325,7 @@ jobs:
           }
           if (patched < 1) throw new Error('No Lightweight Charts bundles were patched.');
           
-          console.log('Verified Bid/Ask-only fixed anchors; VWAP and other native labels remain movable; patched bundles=' + patched);
+          console.log('Verified axis priority tiers: REAL=0, all-day H/L/Fibo=1, generic=2; patched bundles=' + patched);
           NODE
           """
           for step in steps:
