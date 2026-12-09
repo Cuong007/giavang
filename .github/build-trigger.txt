@@ -22,3 +22,5 @@ rebuild_note=Patch tick labels inside PriceAxisWidget._drawTickMarks by locating
 rebuild_note=Correct method-boundary lookup: use lastIndexOf(_drawTickMarks() to target the method declaration, not the earlier paint() call site. Re-run build with tick-text collision suppression.
 
 rebuild_note=Fix malformed template literal in the build-time tick-label injection; use concatenated strings with escaped newlines, then rerun source patch and APK build.
+
+rebuild_note=Diagnostic only: emit compiled price-axis tick renderer context to CI logs to anchor collision patch against actual installed bundle; no APK published from this attempt.
