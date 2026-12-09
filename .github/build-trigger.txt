@@ -1,5 +1,5 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=6c7ceaa8814a089a68a965af7bcc0667d3f859e3
+source_commit=1781e6f74b6fbb813d5cfe0f86823a1ab773b2e6
 features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity;full-day-HL-Fibo-price-scale-labels-toggle
 rebuild_note=Add independent toggle in the 4 full-day H/L and Fibo settings to display the current H, L, 0.5 and 0.786 values as colored price-scale labels. Create axis-label-only price lines and clean them up on config/series changes. Run typecheck, tests and APK build; publish verified APK.
 features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity;full-day-HL-Fibo-price-scale-labels-toggle;REAL-first-axis-label-priority;all-day-HL-Fibo-second-priority;generic-axis-labels-third-priority
@@ -9,34 +9,20 @@ rebuild_note=Build306 screenshot confirms Fibo 0.5 still overlaps ASK. Root caus
 rebuild_note=Build307: apply numeric REAL priority check (priority===0); Build306 log used stale boolean comparison and screenshot confirmed overlap. Build, test and publish a fresh APK.
 rebuild_note=Fix axis label solver runtime API mismatch: use PriceAxisView.coordinate(), height(rendererOptions), and setRenderCoordinate() instead of nonexistent internal methods. Keep REAL Bid/Ask pinned, all-day H/L/Fibo second, generic labels third. Build and publish a fresh V6 APK.
 rebuild_note=Unify right price-scale collision handling across every axis view. REAL Bid/Ask priority 0 pinned; all-day H/L/Fibo labels priority 1; every other price-axis label explicitly defaults to priority 2. Sort all movable labels by this normalized priority and reserve occupied rectangles so lower-priority labels avoid higher-priority labels and each other.
-
 features=axis-tick-labels-respect-real-and-daily-priority;hide-only-colliding-native-tick-text;keep-other-tick-labels-visible
 rebuild_note=Fix Build310 root cause: native price-scale tick numbers are drawn separately in _drawTickMarks and were absent from the AxisView collision solver. Before drawing tick text, reserve REAL/day H-L-Fibo axis-label rectangles and suppress only colliding lower-priority tick text. Preserve non-colliding ticks and axis labels; verify exact patch anchors and run full CI.
-
 rebuild_note=Retry tick-label collision fix after correcting compiled-bundle fillText matching. Match the actual PriceAxisWidget tick-label draw call with a whitespace-tolerant regex; keep fail-fast assertion if absent. Build and publish fresh APK.
-
 rebuild_note=Correct JavaScript regex escaping for the tickMark.fillText anchor matcher; prior attempt double-escaped regex tokens and therefore falsely reported no match. Build and publish V6 APK.
-
 rebuild_note=Patch tick labels inside PriceAxisWidget._drawTickMarks by locating its method boundaries and matching the compiled draw call with captured local identifiers; reserve REAL/day priority rectangles and omit only colliding native tick text. Build V6 APK.
-
 rebuild_note=Correct method-boundary lookup: use lastIndexOf(_drawTickMarks() to target the method declaration, not the earlier paint() call site. Re-run build with tick-text collision suppression.
-
 rebuild_note=Fix malformed template literal in the build-time tick-label injection; use concatenated strings with escaped newlines, then rerun source patch and APK build.
-
 rebuild_note=Diagnostic only: emit compiled price-axis tick renderer context to CI logs to anchor collision patch against actual installed bundle; no APK published from this attempt.
-
 rebuild_note=Rebuild after correcting the active chart bundle selection and matching the compiled axis-view method names. Verify the price-axis tick collision patch in the APK build.
-
 rebuild_note=Retry with exact compiled tick text call anchor and internal axis-view APIs; the patched development bundle is selected by production exports. Verify build recipe and publish APK.
-
 features=shared-drawing-axis-manager-daily-hl-fibo;fixed-real-and-daily-anchors;ob-vwap-drawing-label-collision-layout
 rebuild_note=Move current-day H, L, 0.5 and 0.786 axis labels out of native PriceLines and register them as fixed protected labels in DrawingsPrimitive. Feed levels from FvgMultiDayOverlay through ChartPanel and DrawingToolsManager; movable OB/VWAP/DrawingTools labels must avoid REAL and all daily anchors. Add multi-anchor collision test; run typecheck, full tests, build APK, and fix/rebuild CI failures.
-
 features=independent-daily-hlfibo-axis-label-text-color-setting
 rebuild_note=Add a separate color picker for the text inside the shared price-scale labels for current-day H, L, Fibo 0.5 and 0.786. Keep each label background color unchanged; route configured text color through FvgMultiDayOverlay -> ChartPanel -> DrawingToolsManager -> PriceAxisLabelView.textColor. Default dark text #111827. Run typecheck, full tests, build APK and fix/rebuild any CI failures.
-
 rebuild_note=Fix build321 TypeScript mismatch: ChartPanel daily H/L/Fibo callback now carries textColor through retained state and DrawingToolsManager. Re-run typecheck, tests, Android APK build and publish; fix any further CI failures.
-
-source_commit=1781e6f74b6fbb813d5cfe0f86823a1ab773b2e6
 features=parentheses-only-daily-hlfibo-price-scale-labels
 rebuild_note=Remove H, L, 0.5 and 0.786 text from current-day full-day H/L/Fibo price-scale labels while retaining parentheses around the formatted price so these four levels remain visually distinguishable. Preserve configured text/background colors and label priorities. Run typecheck, tests and APK build; fix any CI failure and publish verified APK.
