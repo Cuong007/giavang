@@ -20,3 +20,5 @@ rebuild_note=Correct JavaScript regex escaping for the tickMark.fillText anchor 
 rebuild_note=Patch tick labels inside PriceAxisWidget._drawTickMarks by locating its method boundaries and matching the compiled draw call with captured local identifiers; reserve REAL/day priority rectangles and omit only colliding native tick text. Build V6 APK.
 
 rebuild_note=Correct method-boundary lookup: use lastIndexOf(_drawTickMarks() to target the method declaration, not the earlier paint() call site. Re-run build with tick-text collision suppression.
+
+rebuild_note=Fix malformed template literal in the build-time tick-label injection; use concatenated strings with escaped newlines, then rerun source patch and APK build.
