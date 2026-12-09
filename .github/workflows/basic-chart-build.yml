@@ -234,14 +234,18 @@ jobs:
             // are not part of recalculateOverlapping(), so explicitly reserve the
             // REAL/day-label rectangles before drawing tick text. Higher-priority
             // axis labels win; only the colliding tick text is suppressed.
-            const tickTextPattern = /([A-Za-z_$][\\w$]*)\\.fillText\\(\\s*tickMark\\.label\\s*,\\s*textLeftX\\s*,\\s*tickMark\\.coord\\s*\\+\\s*yMidCorrections\\[i\\]\\s*\\)\\s*;?/;
+            const tickTextPattern = /([A-Za-z_$][\w$]*)\.fillText\(\s*tickMark\.label\s*,\s*textLeftX\s*,\s*tickMark\.coord\s*\+\s*yMidCorrections\[i\]\s*\)\s*;?/;
             const tickTextMatch = source.match(tickTextPattern);
-            if (!tickTextMatch) throw new Error('Price-axis tick text pattern not found in bundle ' + name);
-            const tickTextReplacement = `const protectedAxisViews = this._backLabels().filter((view) =>
+            if (!tickTextMatch) {
+              const candidates = source.split('\n').filter((line) => /fillText|tickMark\.label|yMidCorrections/.test(line)).slice(0, 30);
+              console.error('TICK_DRAW_CANDIDATES=' + JSON.stringify(candidates));
+              throw new Error('Price-axis tick text pattern not found in bundle ' + name);
+            }
+            const tickTextReplacement = \`const protectedAxisViews = this._backLabels().filter((view) =>
               view.isAxisLabelVisible() && Number.isFinite(view.__axisLabelPriority) && view.__axisLabelPriority <= 1);
             if (protectedAxisViews.some((view) =>
               Math.abs(tickMark.coord - view.getFixedCoordinate()) < Math.max(8, view.height(rendererOptions, true) / 2 + 7))) continue;
-            ${tickTextMatch[0]}`;
+            \${tickTextMatch[0]}\`;
             source = source.replace(tickTextPattern, tickTextReplacement);
 
             // Replace the built-in overlap split; custom solver enforces explicit REAL/day/generic tiers.
