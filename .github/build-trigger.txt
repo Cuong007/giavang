@@ -36,3 +36,7 @@ features=independent-daily-hlfibo-axis-label-text-color-setting
 rebuild_note=Add a separate color picker for the text inside the shared price-scale labels for current-day H, L, Fibo 0.5 and 0.786. Keep each label background color unchanged; route configured text color through FvgMultiDayOverlay -> ChartPanel -> DrawingToolsManager -> PriceAxisLabelView.textColor. Default dark text #111827. Run typecheck, full tests, build APK and fix/rebuild any CI failures.
 
 rebuild_note=Fix build321 TypeScript mismatch: ChartPanel daily H/L/Fibo callback now carries textColor through retained state and DrawingToolsManager. Re-run typecheck, tests, Android APK build and publish; fix any further CI failures.
+
+source_commit=1781e6f74b6fbb813d5cfe0f86823a1ab773b2e6
+features=parentheses-only-daily-hlfibo-price-scale-labels
+rebuild_note=Remove H, L, 0.5 and 0.786 text from current-day full-day H/L/Fibo price-scale labels while retaining parentheses around the formatted price so these four levels remain visually distinguishable. Preserve configured text/background colors and label priorities. Run typecheck, tests and APK build; fix any CI failure and publish verified APK.
