@@ -244,25 +244,16 @@ jobs:
             // axis labels win; only the colliding tick text is suppressed.
             // Match the actual tick-label draw call inside _drawTickMarks, allowing
             // the bundler to rename local variables in the published development bundle.
-            const drawMethodStart = source.lastIndexOf('_private__drawTickMarks(');
-            const drawMethodEnd = source.indexOf('_private__alignLabels(', drawMethodStart);
-            if (drawMethodStart < 0 || drawMethodEnd <= drawMethodStart) throw new Error('Compiled PriceAxisWidget tick method boundaries not found in ' + name);
-            const drawMethod = source.slice(drawMethodStart, drawMethodEnd);
-            const tickTextPattern = /([A-Za-z_$][\w$]*)\.fillText\(\s*([A-Za-z_$][\w$]*)\._internal_label\s*,\s*([A-Za-z_$][\w$]*)\s*,\s*\2\._internal_coord\s*\+\s*([A-Za-z_$][\w$]*)\[i\]\s*\)\s*;?/;
-            const tickTextMatch = drawMethod.match(tickTextPattern);
-            if (!tickTextMatch) {
-              console.error('COMPILED_TICK_METHOD=' + drawMethod.slice(0, 5000));
-              throw new Error('Compiled price-axis tick text call not found in ' + name);
-            }
-            const tickObject = tickTextMatch[2];
+            const tickTextAnchor = "ctx.fillText(tickMark._internal_label, textLeftX, tickMark._internal_coord + yMidCorrections[i]);";
+            if (!source.includes(tickTextAnchor)) throw new Error('Compiled price-axis tick text anchor not found in ' + name);
             const tickTextReplacement =
               "const protectedAxisViews = this._private__backLabels().filter((view) =>\n" +
               "  view._internal_isAxisLabelVisible() && Number.isFinite(view.__axisLabelPriority) && view.__axisLabelPriority <= 1);\n" +
               "if (!protectedAxisViews.some((view) =>\n" +
-              "  Math.abs(" + tickObject + "._internal_coord - view._internal_getFixedCoordinate()) < Math.max(8, view._internal_height(rendererOptions, true) / 2 + 7))) " +
-              tickTextMatch[0];
-            const drawOffset = source.indexOf(tickTextMatch[0], drawMethodStart);
-            source = source.slice(0, drawOffset) + tickTextReplacement + source.slice(drawOffset + tickTextMatch[0].length);
+              "  Math.abs(tickMark._internal_coord - view._internal_getFixedCoordinate()) < Math.max(8, view._internal_height(rendererOptions, true) / 2 + 7))) " +
+              tickTextAnchor;
+            source = source.replace(tickTextAnchor, tickTextReplacement);
+
 
             // Replace the built-in overlap split; custom solver enforces explicit REAL/day/generic tiers.
             const alignGuard = /if\s*\(!options\.alignLabels\)\s*\{\s*return;\s*\}/;
