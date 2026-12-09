@@ -244,7 +244,7 @@ jobs:
 
             const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
             const replacement = `const original = views.map((view) => view._internal_coordinate());
-          const pinned = views.map((view) => view.__axisLabelPriority === true);
+          const pinned = views.map((view) => view.__axisLabelPriority === 0);
           const half = (view) => Math.max(1, Math.ceil(view._internal_height(rendererOptions) / 2));
           const height = this._private__size.height;
           const target = original.slice();
@@ -275,7 +275,7 @@ jobs:
           };
           const hide = (i) => { target[i] = height + 10000; };
           if (anchors.length) {
-            // REAL anchors are fixed. Resolve one merged collision interval per
+            // REAL priority-0 anchors are fixed. Resolve one merged collision interval per
             // label; no repeated shifting loops and no screen-midpoint split.
             for (const item of movable) {
               const i = item.i;
@@ -318,7 +318,7 @@ jobs:
             if (next === source) throw new Error('Global overlap block not replaced in ' + name);
             if (!next.includes('__axisLabelPriority')) throw new Error('REAL label marker injection missing in ' + name);
 
-            // Keep REAL labels pinned while lower-priority labels move only on actual collision.
+            // Keep priority-0 REAL labels pinned while lower-priority labels move only on actual collision.
             fs.writeFileSync(file, next);
             patched++;
           }
