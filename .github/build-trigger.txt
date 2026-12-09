@@ -16,3 +16,5 @@ rebuild_note=Fix Build310 root cause: native price-scale tick numbers are drawn 
 rebuild_note=Retry tick-label collision fix after correcting compiled-bundle fillText matching. Match the actual PriceAxisWidget tick-label draw call with a whitespace-tolerant regex; keep fail-fast assertion if absent. Build and publish fresh APK.
 
 rebuild_note=Correct JavaScript regex escaping for the tickMark.fillText anchor matcher; prior attempt double-escaped regex tokens and therefore falsely reported no match. Build and publish V6 APK.
+
+rebuild_note=Patch tick labels inside PriceAxisWidget._drawTickMarks by locating its method boundaries and matching the compiled draw call with captured local identifiers; reserve REAL/day priority rectangles and omit only colliding native tick text. Build V6 APK.
