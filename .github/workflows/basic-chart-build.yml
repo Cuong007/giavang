@@ -243,9 +243,9 @@ jobs:
 
 
             const oldBlock = new RegExp('const center = this\\._private__size\\.height / 2;[\\s\\S]*?recalculateOverlapping\\(bottom, -1, this\\._private__size\\.height, rendererOptions\\);');
-            const replacement = `const original = views.map((view) => view._internal_coordinate());
+            const replacement = `const original = views.map((view) => view.coordinate());
           const pinned = views.map((view) => view.__axisLabelPriority === 0);
-          const half = (view) => Math.max(1, Math.ceil(view._internal_height(rendererOptions) / 2));
+          const half = (view) => Math.max(1, Math.ceil(view.height(rendererOptions) / 2));
           const height = this._private__size.height;
           const target = original.slice();
           const anchors = views.map((_, i) => i).filter((i) => pinned[i])
@@ -308,7 +308,7 @@ jobs:
             }
           }
           for (let i = 0; i < views.length; i++) {
-            views[i]._internal_setFixedCoordinate(pinned[i] ? original[i] : target[i]);
+            views[i].setRenderCoordinate(pinned[i] ? original[i] : target[i]);
           }
           if (this.__axisCollisionDiagnosticCount === undefined) {
             this.__axisCollisionDiagnosticCount = 0;
