@@ -26,3 +26,5 @@ rebuild_note=Fix malformed template literal in the build-time tick-label injecti
 rebuild_note=Diagnostic only: emit compiled price-axis tick renderer context to CI logs to anchor collision patch against actual installed bundle; no APK published from this attempt.
 
 rebuild_note=Rebuild after correcting the active chart bundle selection and matching the compiled axis-view method names. Verify the price-axis tick collision patch in the APK build.
+
+rebuild_note=Retry with exact compiled tick text call anchor and internal axis-view APIs; the patched development bundle is selected by production exports. Verify build recipe and publish APK.
