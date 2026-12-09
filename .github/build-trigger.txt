@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=f3503e1b5f3d3499745c2b1442b56fb58e6c43e1
-features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity
-rebuild_note=Fix TypeScript errors from Build 301: guard RegExp match capture against undefined and use supported Lightweight Charts LineWidth enum; constrain width setting to 1-4px; run typecheck/tests/build and publish APK
+source_commit=d8a542a5600401dd6b3de0e4d5e566fa0d86b132
+features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity;full-day-HL-Fibo-price-scale-labels-toggle
+rebuild_note=Add independent toggle in the 4 full-day H/L and Fibo settings to display the current H, L, 0.5 and 0.786 values as colored price-scale labels. Create axis-label-only price lines and clean them up on config/series changes. Run typecheck, tests and APK build; publish verified APK.
