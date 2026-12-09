@@ -12,3 +12,5 @@ rebuild_note=Unify right price-scale collision handling across every axis view. 
 
 features=axis-tick-labels-respect-real-and-daily-priority;hide-only-colliding-native-tick-text;keep-other-tick-labels-visible
 rebuild_note=Fix Build310 root cause: native price-scale tick numbers are drawn separately in _drawTickMarks and were absent from the AxisView collision solver. Before drawing tick text, reserve REAL/day H-L-Fibo axis-label rectangles and suppress only colliding lower-priority tick text. Preserve non-colliding ticks and axis labels; verify exact patch anchors and run full CI.
+
+rebuild_note=Retry tick-label collision fix after correcting compiled-bundle fillText matching. Match the actual PriceAxisWidget tick-label draw call with a whitespace-tolerant regex; keep fail-fast assertion if absent. Build and publish fresh APK.
