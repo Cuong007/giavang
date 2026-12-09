@@ -238,7 +238,12 @@ jobs:
             // the bundler to rename local variables in the published development bundle.
             const drawMethodStart = source.lastIndexOf('_drawTickMarks(');
             const drawMethodEnd = source.indexOf('_alignLabels(', drawMethodStart);
-            if (drawMethodStart < 0 || drawMethodEnd <= drawMethodStart) throw new Error('PriceAxisWidget tick method boundaries not found in ' + name);
+            if (drawMethodStart < 0 || drawMethodEnd <= drawMethodStart) {
+              const hits = [...source.matchAll(/fillText/g)].slice(0, 25).map((m) => source.slice(Math.max(0, m.index - 220), m.index + 420));
+              const recalcAt = source.indexOf('recalculateOverlapping(bottom');
+              console.error('AXIS_TICK_DIAGNOSTIC=' + JSON.stringify({drawMethodStart,drawMethodEnd,fillTextContexts:hits,recalcContext:source.slice(Math.max(0,recalcAt-1200),recalcAt+1800)}));
+              throw new Error('PriceAxisWidget tick method boundaries not found in ' + name);
+            }
             const drawMethod = source.slice(drawMethodStart, drawMethodEnd);
             const tickTextPattern = /([A-Za-z_$][\w$]*)\.fillText\(\s*([A-Za-z_$][\w$]*)\.label\s*,\s*([A-Za-z_$][\w$]*)\s*,\s*\2\.coord\s*\+\s*([A-Za-z_$][\w$]*)\[i\]\s*\)\s*;?/;
             const tickTextMatch = drawMethod.match(tickTextPattern);
