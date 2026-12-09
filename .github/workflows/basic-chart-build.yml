@@ -236,9 +236,9 @@ jobs:
             // axis labels win; only the colliding tick text is suppressed.
             // Match the actual tick-label draw call inside _drawTickMarks, allowing
             // the bundler to rename local variables in the published development bundle.
-            const drawMethodStart = source.indexOf('_drawTickMarks');
-            const drawMethodEnd = source.indexOf('_alignLabels', drawMethodStart);
-            if (drawMethodStart < 0 || drawMethodEnd < 0) throw new Error('PriceAxisWidget tick method boundaries not found in ' + name);
+            const drawMethodStart = source.lastIndexOf('_drawTickMarks(');
+            const drawMethodEnd = source.indexOf('_alignLabels(', drawMethodStart);
+            if (drawMethodStart < 0 || drawMethodEnd <= drawMethodStart) throw new Error('PriceAxisWidget tick method boundaries not found in ' + name);
             const drawMethod = source.slice(drawMethodStart, drawMethodEnd);
             const tickTextPattern = /([A-Za-z_$][\w$]*)\.fillText\(\s*([A-Za-z_$][\w$]*)\.label\s*,\s*([A-Za-z_$][\w$]*)\s*,\s*\2\.coord\s*\+\s*([A-Za-z_$][\w$]*)\[i\]\s*\)\s*;?/;
             const tickTextMatch = drawMethod.match(tickTextPattern);
