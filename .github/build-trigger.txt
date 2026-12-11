@@ -1,5 +1,5 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=2b77c86f852c31204ad447cb209c5e847220851c
+source_commit=b830282a9ddf172422807b144ec6a82a981de610
 features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity;full-day-HL-Fibo-price-scale-labels-toggle
 rebuild_note=Add independent toggle in the 4 full-day H/L and Fibo settings to display the current H, L, 0.5 and 0.786 values as colored price-scale labels. Create axis-label-only price lines and clean them up on config/series changes. Run typecheck, tests and APK build; publish verified APK.
 features=v6-independent-package;per-candle-daily-fibo-solid-dotted;parenthesized-daily-level-price-labels;independent-crosshair-vertical-horizontal-width-opacity;full-day-HL-Fibo-price-scale-labels-toggle;REAL-first-axis-label-priority;all-day-HL-Fibo-second-priority;generic-axis-labels-third-priority
@@ -47,3 +47,6 @@ rebuild_note=Build330 typecheck failed because Lightweight Charts priceToCoordin
 
 features=hh-ll-zz-source-candle-audit-marks;all-or-activation-retention;single-visibility-toggle;green-H-above-red-L-below
 rebuild_note=Add HH-LL ZZ source-candle audit markers without changing the existing level calculation: one visibility toggle defaults OFF and hides every audit mark; when ON, choose Giữ mọi dấu (mark every candle that breaches the active level, plus the initial H/L seed candle) or Giữ dấu kích hoạt (only candles where the configured breach count reaches its threshold). Render H in green above candle high and L in red below candle low, including both on the same candle without overlap. Preserve normal indicator behavior when hidden. Run typecheck, all tests and Android APK build; fix every CI failure and publish a verified APK.
+
+features=hh-ll-zz-live-series-sync;intrabar-pine-rollback
+rebuild_note=Fix HH-LL ZZ delayed H/L activation by syncing the primitive with the authoritative Lightweight Charts series data after every series.update(), including server CandleUpdate and tick-smoothed bars. Recompute the active candle from the historical/confirmed series snapshot on each intrabar update so breach counters and pivots roll back when the live candle reverses, matching Pine realtime behavior and avoiding duplicate tick accumulation. Preserve strict threshold comparisons, cumulative breach counting, and the existing pivot state machine. Run typecheck and all tests, build Android APK, inspect CI logs, fix every failure and rebuild until a verified APK is published.
