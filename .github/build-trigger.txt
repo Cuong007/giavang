@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=546cf4f5981b1702fa1e41eb8d0837b4e5d51be3
+source_commit=7329d7811c5f77644977cf025fd21adc4bb2f73a
 features=hh-ll-zz-native-line-series;hh-ll-zz-native-series-markers;hh-ll-zz-support-resistance-custom-style;hh-ll-zz-axis-labels-shared-priority;replay-markers-preserved;realtime-series-sync
 rebuild_note=Add separate Support and Resistance levels (two latest confirmed pivot highs and lows each), independent color/style/width settings, optional price-axis labels routed through the shared DrawingsPrimitive label solver. HH-LL labels share priority tier with full-day H/L/Fibo and Candle Range, all behind fixed REAL Bid/Ask; labels retain true prices while being collision-shifted. Preserve native line/marker migration, replay markers and Pine pivot state. Run typecheck and all tests, build Android APK, fix every CI failure and rebuild until verified.
