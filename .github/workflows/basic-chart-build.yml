@@ -476,6 +476,15 @@ jobs:
           PY_WRAPPER_EOF_20261130
           python /tmp/run_private_build_recipe.py
 
+      - name: Upload Basic Chart V6 APK artifact
+        if: steps.resolve_source.outputs.branch == 'v6-build261-independent'
+        uses: actions/upload-artifact@v4
+        with:
+          name: basic-chart-v6-apk
+          path: /tmp/Basic_chart_V6.apk
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Publish APK to private viewchart release
         env:
           VIEWCHART_TOKEN: ${{ secrets.VIEWCHART_TOKEN }}
