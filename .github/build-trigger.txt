@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=e11ca119c536919ed23488ce3b19a7d6b0c31bb6
+source_commit=cc22ee17eaf6224e909dffcf47ba881104eeb879
 features=hh-ll-fibo-anchor-zero-at-swing-high;native-chart-canvas-fibo-primitive-no-dom-overlay
-rebuild_note=Build configurable HH-LL ZZ Fibonacci levels only for pivot-to-pivot swings meeting minimum absolute amplitude; add per-level visibility, line color/width, actual-price labels at left segment edge with independent color/font size. Run tests/typecheck and Android APK build; fix failures and rebuild until verified.
+rebuild_note=Rebuild after bundling native Fibo primitive into existing HH-LL module to ensure build recipe imports it; fix and rerun all tests and APK build.
