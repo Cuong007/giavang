@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=cf12acef33bf1655510f8173f2f20062b3e92fbc
-features=hh-ll-zz-native-line-series;hh-ll-zz-native-series-markers;hh-ll-zz-support-resistance-custom-style;hh-ll-zz-axis-labels-shared-priority;replay-markers-preserved;realtime-series-sync
-rebuild_note=Optimize disabled indicators: stop FVG 1m history fetch when disabled, stop news timer and calendar query when disabled, detach FVG multi-day primitive and visible-range subscription when disabled, and skip HH-LL pivot scan when all HH-LL outputs are hidden. Run tests/typecheck and Android APK build; fix any CI failure and rebuild until verified.
+source_commit=59285f3a80e15fa7dd66684ca11752fc34bf8140
+features=hh-ll-zz-zigzag-fibo-amplitude-filter;per-level-fibo-colors-widths-price-label-colors-sizes;fibo-segment-price-labels
+rebuild_note=Build configurable HH-LL ZZ Fibonacci levels only for pivot-to-pivot swings meeting minimum absolute amplitude; add per-level visibility, line color/width, actual-price labels at left segment edge with independent color/font size. Run tests/typecheck and Android APK build; fix failures and rebuild until verified.
