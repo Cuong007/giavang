@@ -1,4 +1,4 @@
 source=Cuong007/viewchart@v6-build261-independent
-source_commit=cc22ee17eaf6224e909dffcf47ba881104eeb879
+source_commit=57d532652b3a4d5d1f3768a30d1e0718fe5f5f2a
 features=hh-ll-fibo-anchor-zero-at-swing-high;native-chart-canvas-fibo-primitive-no-dom-overlay
 rebuild_note=Rebuild after bundling native Fibo primitive into existing HH-LL module to ensure build recipe imports it; fix and rerun all tests and APK build.
